@@ -16,7 +16,8 @@ def one(seed):
         out.append((int(t[0].numerator), M, f(R[M][1]), f(rhythm(ns)[0])))
     return out
 if __name__ == "__main__":
-    s0 = int(sys.argv[1]) if len(sys.argv) > 1 else 0
-    with Pool(4) as p: o = [x for y in p.map(one, range(s0, s0 + 10), chunksize=1) for x in y]
-    print("brani", len(o), "durate giuste: congiunto", round(np.mean([x[2] for x in o]), 3), "| prima", round(np.mean([x[3] for x in o]), 3))
-    for t in (3, 4): s = [x[1] for x in o if x[0] == t]; print(f"{t}/4 vero ->", {m: s.count(m) for m in (3, 4, 5, 6)})
+    S = [int(x) for x in sys.argv[1:]] or [0]
+    with Pool(4) as p: o = [x for y in p.map(one, [k for s in S for k in range(s, s + 10)], chunksize=1) for x in y]
+    o = np.array(o, float); d = o[:, 2] - o[:, 3]; rng = np.random.default_rng(0); b = [d[rng.integers(len(d), size=len(d))].mean() for _ in range(5000)]
+    print("seeds", S, "tunes", len(o), "right durations: joint", o[:, 2].mean().round(3), "| tempo only", o[:, 3].mean().round(3), "| difference", d.mean().round(3), np.percentile(b, [2.5, 97.5]).round(3))
+    for t in (3, 4): x = o[o[:, 0] == t, 1]; print(f"true {t}/4 ->", {m: int((x == m).sum()) for m in (3, 4, 5, 6)})

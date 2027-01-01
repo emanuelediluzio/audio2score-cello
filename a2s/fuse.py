@@ -22,7 +22,7 @@ def job(a):
     import torch; torch.set_num_threads(1)
     from a2s.evaluate import R, ref, names, score
     from a2s.train import folds; from a2s.voices import poly; from sheetsage2_refined.heads import load_head
-    fd = folds(); h = load_head(R / f"models/B_orch_f{k}.safetensors"); out = {}
+    fd = folds(); h = load_head(R / f"models/W_orch_f{k}.safetensors"); out = {}
     for n in names():
         if fd[n] != k: continue
         pr = probs(h, np.load(R / f"data/feats/orchset/{n}.npy")); P = poly(R / f"out/poly/orchset/{n}.json"); t, f = ref(n)

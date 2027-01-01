@@ -6,7 +6,7 @@ from multiprocessing import Pool
 def job(k):
     import torch; torch.set_num_threads(1)
     from a2s.evaluate import R, ref, names, score; from a2s.train import folds; from a2s.voices import poly; from a2s.model import notes; from a2s.fuse import fused_notes; from a2s.complete import octaves, fill; from sheetsage2_refined.heads import load_head
-    fd = folds(); h = load_head(R / f"models/B_orch_f{k}.safetensors"); o = {}
+    fd = folds(); h = load_head(R / f"models/W_orch_f{k}.safetensors"); o = {}
     for n in names():
         if fd[n] != k: continue
         f = np.load(R / f"data/feats/orchset/{n}.npy"); P = poly(R / f"out/poly/orchset/{n}.json"); g = ref(n); a = notes(h, f); b = fused_notes(h, f, P, 1, 0); e = len(f) / 25

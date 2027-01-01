@@ -43,8 +43,9 @@ def meter(beats, options=(3, 4, 5, 6)):
 PO = (.75, .38, .07, .5)  # downbeat, other beats, offbeat, inner strong beat
 
 
-def metric(ns, M, prefer, flex=.05, lo=40, hi=132, K=60):
+def metric(ns, M, prefer, flex=.05, lo=40, hi=132, K=60, heard=None, wd=1, wb=.5):
     """Joint Viterbi over local tempo and position in the bar (half beats). Returns cost, durations, bpm, pickup.
+    heard: (beats, downbeats) found in the recording, in seconds: a note struck on a downbeat should open a bar, one on a beat should not be off the beat.
     """
     s = np.array([n["start"] for n in ns] + [ns[-1]["end"]]); ioi = np.maximum(np.diff(s), .05); lb = np.linspace(np.log(60 / hi), np.log(60 / lo), K); d = np.array(DUR); c = np.array([COST.get(x, .25) for x in DUR])
     # probability of an onset at each half beat; beats without an onset count too, so metres are comparable
@@ -54,7 +55,11 @@ def metric(ns, M, prefer, flex=.05, lo=40, hi=132, K=60):
     if M == 6: po[6] = PO[3]
     pc = -np.log(po); no = -np.log(1 - po); st = (2 * d).astype(int); hold = np.array([[no[(q + np.arange(1, h)) % Q].sum() for h in st] for q in range(Q)])
     tr = np.minimum((lb[:, None] - lb[None]) ** 2 / (2 * flex ** 2), 9)
-    D = np.repeat((.5 * ((lb - np.log(60 / prefer)) / .25) ** 2)[:, None], Q, 1) + pc[None]; hist = []
+    X = np.zeros((len(ioi), Q))
+    if heard is not None and len(heard[1]) > 1:
+        near = lambda b: np.array([np.abs(b - t).min() < .07 for t in s[:-1]]); d1, d2 = near(heard[1]), near(heard[0]); inside = (s[:-1] >= heard[0][0] - .1) & (s[:-1] <= heard[0][-1] + .1); first = np.arange(Q) == 0; off = np.arange(Q) % 2 == 1
+        X = inside[:, None] * (wd * (d1[:, None] != first[None]) + wb * (d2[:, None] & off[None]))
+    D = np.repeat((.5 * ((lb - np.log(60 / prefer)) / .25) ** 2)[:, None], Q, 1) + pc[None] + X[0][None]; hist = []
     for i, x in enumerate(ioi):
         if i: m = D[None] + tr[:, :, None]; bt = m.argmin(1); D = np.take_along_axis(m, bt[:, None], 1)[:, 0]
         else: bt = np.repeat(np.arange(K)[:, None], Q, 1)
@@ -63,7 +68,7 @@ def metric(ns, M, prefer, flex=.05, lo=40, hi=132, K=60):
         N = np.full((K, Q), np.inf); pk = np.zeros((K, Q), int)
         for j, h in enumerate(st):  # position q -> q+h
             v = np.roll(D + hold[None, :, j], h % Q, 1) + e[:, j : j + 1]; b = v < N; N[b] = v[b]; pk[b] = j
-        hist.append((bt, pk)); D = N + (pc[None] if i < len(ioi) - 1 else 0)
+        hist.append((bt, pk)); D = N + (pc[None] + X[i + 1][None] if i < len(ioi) - 1 else 0)
     k, q = np.unravel_index(D.argmin(), D.shape); cost = float(D.min()); dur, bpm = [], []
     for bt, pk in hist[::-1]:
         j = pk[k, q]; dur.append(DUR[j]); bpm.append(60 / float(np.exp(lb[k]))); q = (q - st[j]) % Q; k = bt[k, q]
@@ -80,11 +85,11 @@ def sections(ns, gap=2.5):
     return out
 
 
-def layout(ns, M=None, switch=2.0):
+def layout(ns, M=None, switch=2.0, heard=None):
     """-> metre, [(section, durations, bpm, pickup, empty bars before)]"""
     S = sections(ns); I = np.concatenate([np.diff([n["start"] for n in x]) for x in S if len(x) > 1] or [np.array([1.0])])
     prefer = float(np.clip(60 / (np.median(I) / 2), 50, 100)); tot, res = {}, {}
-    for m in (M,) if M else (3, 4, 5, 6): res[m] = [metric(x, m, prefer) for x in S]; tot[m] = sum(r[0] for r in res[m])
+    for m in (M,) if M else (3, 4, 5, 6): res[m] = [metric(x, m, prefer, heard=heard) for x in S]; tot[m] = sum(r[0] for r in res[m])
     # metre may change between sections, but each change costs: it needs evidence (phrases of 1-3 notes do not vote)
     ms = list(res); D = {m: (0.0, []) for m in ms}; w = [float(len(x) > 3) for x in S]
     for i in range(len(S)): D = {m: min(((D[p][0] + (p != m) * switch * (i > 0) + w[i] * res[m][i][0], D[p][1] + [m]) for p in ms), key=lambda v: v[0]) for m in ms}

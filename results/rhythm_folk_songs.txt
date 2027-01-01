@@ -1,0 +1,8 @@
+songs 169 | always duple: 0.527 | steady beat: solo 0.408 chords 0.391
+notes alone             durations 0.872 (+0.000 [0. 0.]) | duple or triple right 0.627 (+0.000 [0. 0.]), in 3/4 0.375, in 4/4 0.854
+solo: bars heard        durations 0.766 (-0.106 [-0.136 -0.078]) | duple or triple right 0.651 (+0.024 [-0.053  0.101]), in 3/4 0.412, in 4/4 0.865
+solo: search + beats    durations 0.871 (-0.001 [-0.009  0.007]) | duple or triple right 0.686 (+0.059 [-0.006  0.13 ]), in 3/4 0.450, in 4/4 0.899
+solo: system            durations 0.860 (-0.012 [-0.025  0.   ]) | duple or triple right 0.680 (+0.053 [-0.018  0.124]), in 3/4 0.425, in 4/4 0.910
+chords: bars heard      durations 0.750 (-0.121 [-0.153 -0.09 ]) | duple or triple right 0.787 (+0.160 [0.077 0.249]), in 3/4 0.725, in 4/4 0.843
+chords: search + beats  durations 0.879 (+0.008 [-0.005  0.02 ]) | duple or triple right 0.864 (+0.237 [0.166 0.314]), in 3/4 0.787, in 4/4 0.933
+chords: system          durations 0.883 (+0.011 [-0.     0.024]) | duple or triple right 0.870 (+0.243 [0.172 0.32 ]), in 3/4 0.800, in 4/4 0.933

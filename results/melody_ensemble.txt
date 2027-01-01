@@ -1,0 +1,53 @@
+base                       RPA 0.713 RCA 0.898 OA 0.676 shift 0.807 dRPA +0.000 [0. 0.] 0/19 dshift +0.000 [0. 0.] 0/19
+base vote                  RPA 0.767 RCA 0.903 OA 0.726 shift 0.811 dRPA +0.055 [0.002 0.105] 12/19 dshift +0.003 [-0.02   0.028] 9/19
+base x7                    RPA 0.741 RCA 0.903 OA 0.702 shift 0.817 dRPA +0.028 [-0.002  0.053] 13/19 dshift +0.010 [-0.01   0.029] 13/19
+base x7 vote               RPA 0.783 RCA 0.908 OA 0.743 shift 0.834 dRPA +0.070 [-0.006  0.138] 13/19 dshift +0.027 [-0.007  0.06 ] 11/19
+orch                       RPA 0.768 RCA 0.907 OA 0.734 shift 0.820 dRPA +0.055 [-0.027  0.127] 12/19 dshift +0.013 [-0.022  0.04 ] 12/19
+orch vote                  RPA 0.791 RCA 0.912 OA 0.752 shift 0.842 dRPA +0.079 [-0.012  0.158] 13/19 dshift +0.035 [-0.009  0.073] 14/19
+orch vote+completion       RPA 0.799 RCA 0.914 OA 0.759 shift 0.849 dRPA +0.086 [-0.004  0.166] 13/19 dshift +0.042 [0.001 0.08 ] 14/19
+orch x7                    RPA 0.789 RCA 0.914 OA 0.755 shift 0.842 dRPA +0.076 [-0.003  0.149] 13/19 dshift +0.035 [0.01  0.062] 15/19
+orch x7 vote               RPA 0.792 RCA 0.918 OA 0.754 shift 0.840 dRPA +0.079 [-0.005  0.156] 12/19 dshift +0.033 [0.001 0.069] 12/19
+both                       RPA 0.743 RCA 0.887 OA 0.712 shift 0.792 dRPA +0.030 [-0.045  0.093] 13/19 dshift -0.015 [-0.058  0.022] 11/19
+both vote                  RPA 0.761 RCA 0.896 OA 0.724 shift 0.813 dRPA +0.049 [-0.038  0.121] 13/19 dshift +0.006 [-0.043  0.051] 12/19
+both x7                    RPA 0.767 RCA 0.895 OA 0.736 shift 0.820 dRPA +0.055 [-0.024  0.125] 13/19 dshift +0.013 [-0.014  0.043] 14/19
+both x7 vote               RPA 0.771 RCA 0.905 OA 0.735 shift 0.830 dRPA +0.058 [-0.027  0.14 ] 11/19 dshift +0.023 [-0.011  0.059] 13/19
+lora                       RPA 0.795 RCA 0.903 OA 0.766 shift 0.840 dRPA +0.082 [-0.002  0.157] 11/19 dshift +0.033 [-0.007  0.062] 11/19
+lora vote                  RPA 0.803 RCA 0.909 OA 0.769 shift 0.853 dRPA +0.091 [0.001 0.171] 13/19 dshift +0.046 [0.005 0.078] 13/19
+lora x7                    RPA 0.800 RCA 0.908 OA 0.770 shift 0.854 dRPA +0.088 [0.002 0.165] 13/19 dshift +0.046 [0.015 0.072] 14/19
+lora x7 vote               RPA 0.798 RCA 0.911 OA 0.761 shift 0.859 dRPA +0.085 [-0.013  0.178] 12/19 dshift +0.052 [0.012 0.088] 13/19
+base+orch                  RPA 0.775 RCA 0.910 OA 0.738 shift 0.820 dRPA +0.063 [0.006 0.117] 14/19 dshift +0.013 [-0.009  0.03 ] 12/19
+base+orch vote             RPA 0.798 RCA 0.912 OA 0.756 shift 0.847 dRPA +0.085 [0.007 0.155] 12/19 dshift +0.040 [0.011 0.07 ] 12/19
+orch+both                  RPA 0.753 RCA 0.901 OA 0.721 shift 0.807 dRPA +0.040 [-0.038  0.108] 12/19 dshift -0.000 [-0.039  0.033] 13/19
+orch+both vote             RPA 0.780 RCA 0.909 OA 0.741 shift 0.831 dRPA +0.068 [-0.019  0.143] 13/19 dshift +0.024 [-0.022  0.066] 14/19
+base+orch+both             RPA 0.766 RCA 0.903 OA 0.730 shift 0.812 dRPA +0.053 [-0.009  0.11 ] 12/19 dshift +0.005 [-0.02   0.031] 10/19
+base+orch+both vote        RPA 0.795 RCA 0.909 OA 0.754 shift 0.846 dRPA +0.083 [0.    0.156] 13/19 dshift +0.039 [0.006 0.072] 14/19
+base+lora                  RPA 0.799 RCA 0.906 OA 0.763 shift 0.841 dRPA +0.086 [0.022 0.145] 15/19 dshift +0.033 [0.006 0.052] 15/19
+base+lora vote             RPA 0.800 RCA 0.911 OA 0.761 shift 0.850 dRPA +0.087 [0.008 0.158] 13/19 dshift +0.043 [0.016 0.067] 13/19
+base+orch+lora             RPA 0.799 RCA 0.909 OA 0.764 shift 0.840 dRPA +0.086 [0.016 0.153] 13/19 dshift +0.033 [0.008 0.053] 13/19
+base+orch+lora vote        RPA 0.807 RCA 0.913 OA 0.767 shift 0.858 dRPA +0.094 [0.011 0.169] 12/19 dshift +0.051 [0.021 0.078] 13/19
+base+orch+both+lora        RPA 0.790 RCA 0.906 OA 0.756 shift 0.835 dRPA +0.078 [0.007 0.144] 13/19 dshift +0.028 [0.005 0.049] 13/19
+base+orch+both+lora vote   RPA 0.805 RCA 0.911 OA 0.764 shift 0.856 dRPA +0.092 [0.009 0.167] 12/19 dshift +0.049 [0.017 0.08 ] 13/19
+base+orch x7               RPA 0.792 RCA 0.915 OA 0.755 shift 0.843 dRPA +0.079 [0.008 0.144] 15/19 dshift +0.036 [0.016 0.055] 14/19
+base+orch x7 vote          RPA 0.799 RCA 0.915 OA 0.759 shift 0.851 dRPA +0.086 [0.    0.167] 12/19 dshift +0.044 [0.012 0.077] 12/19
+orch+both x7               RPA 0.783 RCA 0.908 OA 0.749 shift 0.835 dRPA +0.071 [-0.01   0.142] 14/19 dshift +0.028 [0.001 0.057] 15/19
+orch+both x7 vote          RPA 0.782 RCA 0.913 OA 0.745 shift 0.839 dRPA +0.069 [-0.017  0.152] 12/19 dshift +0.032 [-0.001  0.067] 14/19
+base+orch+both x7          RPA 0.790 RCA 0.911 OA 0.754 shift 0.842 dRPA +0.078 [0.004 0.146] 12/19 dshift +0.034 [0.012 0.06 ] 14/19
+base+orch+both x7 vote     RPA 0.789 RCA 0.913 OA 0.750 shift 0.845 dRPA +0.077 [-0.009  0.157] 12/19 dshift +0.038 [0.007 0.072] 13/19
+base+lora x7               RPA 0.800 RCA 0.911 OA 0.764 shift 0.855 dRPA +0.087 [0.012 0.156] 16/19 dshift +0.048 [0.028 0.066] 17/19
+base+lora x7 vote          RPA 0.803 RCA 0.914 OA 0.764 shift 0.859 dRPA +0.090 [-0.     0.176] 12/19 dshift +0.052 [0.018 0.085] 13/19
+base+orch+lora x7          RPA 0.803 RCA 0.913 OA 0.769 shift 0.857 dRPA +0.091 [0.012 0.162] 16/19 dshift +0.049 [0.027 0.068] 17/19
+base+orch+lora x7 vote     RPA 0.805 RCA 0.917 OA 0.766 shift 0.862 dRPA +0.093 [0.002 0.178] 12/19 dshift +0.055 [0.021 0.088] 13/19
+base+orch+lora x7 vote+completion RPA 0.806 RCA 0.917 OA 0.766 shift 0.863 dRPA +0.093 [0.001 0.179] 13/19 dshift +0.056 [0.02 0.09] 14/19
+base+orch+both+lora x7     RPA 0.800 RCA 0.911 OA 0.765 shift 0.851 dRPA +0.087 [0.009 0.158] 14/19 dshift +0.043 [0.02  0.067] 15/19
+base+orch+both+lora x7 vote RPA 0.799 RCA 0.914 OA 0.760 shift 0.856 dRPA +0.086 [-0.006  0.173] 12/19 dshift +0.049 [0.013 0.085] 13/19
+lora - orch: dRPA +0.027 [-0.01   0.059] 13/19 dRCA -0.004 [-0.012  0.004] 9/19 dOA +0.032 [-0.001  0.061] 13/19 dshift +0.021 [-0.019  0.052] 11/19
+orch x7 - orch: dRPA +0.021 [0.004 0.046] 13/19 dRCA +0.007 [0.002 0.011] 15/19 dOA +0.021 [0.005 0.044] 13/19 dshift +0.022 [0.006 0.047] 14/19
+lora x7 - lora: dRPA +0.006 [-0.012  0.024] 10/19 dRCA +0.005 [0.002 0.009] 14/19 dOA +0.004 [-0.012  0.02 ] 10/19 dshift +0.013 [0.001 0.031] 10/19
+base+orch+lora x7 - orch: dRPA +0.036 [0.014 0.061] 15/19 dRCA +0.007 [0.002 0.013] 13/19 dOA +0.035 [0.013 0.06 ] 15/19 dshift +0.037 [0.015 0.06 ] 14/19
+base+orch+lora x7 - lora: dRPA +0.009 [-0.013  0.039] 12/19 dRCA +0.010 [0.003 0.02 ] 16/19 dOA +0.003 [-0.017  0.031] 9/19 dshift +0.016 [-0.002  0.046] 13/19
+base+orch+lora x7 vote - base+orch+lora x7: dRPA +0.002 [-0.021  0.028] 11/19 dRCA +0.003 [-0.001  0.007] 13/19 dOA -0.003 [-0.022  0.016] 9/19 dshift +0.005 [-0.014  0.029] 11/19
+base+orch+lora x7 vote - base vote: dRPA +0.038 [-0.004  0.079] 11/19 dRCA +0.014 [0.002 0.024] 17/19 dOA +0.040 [0.    0.078] 12/19 dshift +0.051 [0.022 0.078] 12/19
+base+orch+lora x7 vote - base x7 vote: dRPA +0.023 [-0.004  0.05 ] 12/19 dRCA +0.009 [-0.005  0.019] 17/19 dOA +0.023 [-0.001  0.049] 12/19 dshift +0.028 [0.005 0.051] 15/19
+base+orch+lora x7 vote+completion - base+orch+lora x7 vote: dRPA +0.000 [-0.004  0.005] 3/19 dRCA +0.000 [0. 0.] 0/19 dOA +0.000 [-0.004  0.005] 3/19 dshift +0.001 [-0.004  0.005] 4/19
+base+orch+lora x7 vote+completion - base: dRPA +0.093 [0.001 0.179] 13/19 dRCA +0.019 [0.006 0.031] 15/19 dOA +0.090 [0.004 0.171] 12/19 dshift +0.056 [0.02 0.09] 14/19
+base+orch+lora x7 vote+completion - orch: dRPA +0.038 [0.003 0.072] 15/19 dRCA +0.010 [0.004 0.017] 13/19 dOA +0.032 [0.002 0.061] 15/19 dshift +0.043 [0.016 0.072] 16/19

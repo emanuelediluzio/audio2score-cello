@@ -1,0 +1,14 @@
+dev haydn/opus1no1/movement3 4/4 notes alone 0.5 ['6/4'] 124 | system 0.61 ['3/4', '4/4'] 90
+dev mozart/k155/movement1 4/4 notes alone 0.91 ['4/4'] 119 | system 1.0 ['4/4'] 120
+dev mozart/k156/movement2 4/4 notes alone 0.76 ['4/4'] 122 | system 0.82 ['4/4'] 120
+dev mozart/k80/movement1 3/4 notes alone 1.0 ['4/4'] 119 | system 1.0 ['3/4'] 120
+dev beethoven/opus18no1/movement2 9/8 notes alone 0.93 ['6/4'] 119 | system 1.0 ['3/4'] 120
+test haydn/opus74no1/movement2 3/8 notes alone 0.91 ['4/4'] 119 | system 0.95 ['3/4'] 120
+test haydn/opus74no1/movement1 4/4 notes alone 0.67 ['4/4'] 112 | system 1.0 ['4/4'] 110
+test mozart/k458/movement3 4/4 notes alone 0.75 ['4/4'] 119 | system 1.0 ['4/4'] 120
+test mozart/k155/movement2 3/4 notes alone 0.98 ['4/4', '4/4'] 119 | system 1.0 ['3/4', '4/4'] 120
+test mozart/k156/movement4 4/4 notes alone 0.88 ['4/4'] 110 | system 0.88 ['4/4'] 110
+test beethoven/opus18no1/movement1 3/4 notes alone 0.71 ['5/4'] 132 | system 1.0 ['3/4'] 130
+test beethoven/opus59no1/movement3 2/4 notes alone 0.71 ['4/4'] 124 | system 0.98 ['4/4'] 120
+dev durations right: notes alone, system [0.821 0.886]
+test durations right: notes alone, system [0.803 0.974]

@@ -3,8 +3,8 @@ import argparse, json, subprocess
 from pathlib import Path
 import numpy as np, soundfile as sf
 from sheetsage2_refined.heads import load_head
-from a2s.model import notes
 from a2s.notate import clean, layout
+from a2s.beats import grid as beat_grid, steady, STEADY
 N = "C C♯ D E♭ E F F♯ G A♭ A B♭ B".split(); nm = lambda p: N[p % 12] + str(p // 12 - 1)
 
 
@@ -15,9 +15,9 @@ def cello_shift(ns):
     return min((-36, -24, -12, 0, 12, 24), key=f)
 
 
-def grid(ns, M=None):
+def grid(ns, M=None, heard=None):
     """melody in seconds -> written grid shared by all parts: notes in beats, metres, tempo marks and a seconds->beats map"""
-    Ms, L, votes = layout(ns, M); pos = 0.0; cur = last = None; ev, mt, tm, A = [], [], [], []
+    Ms, L, votes = layout(ns, M, heard=heard); pos = 0.0; cur = last = None; ev, mt, tm, A = [], [], [], []
     for sec, b, bpm, ph, empty, M in L:
         if M != cur: mt.append((pos, M)); cur = M
         at0 = pos; pos += empty * M + ph
@@ -93,9 +93,10 @@ def snapper(g, S):
     return h
 
 
-def plan(ns, M=None):
+def plan(ns, M=None, B=None):
     """rhythm and metre come from the melody the model found; notes added in gaps sit on that grid"""
-    core = [dict(n, end=n.get("fine0", n["end"])) for n in ns if not n.get("riempita")]; g = grid(core, M); h = snapper(g, [n["start"] for n in ns]); ev = []; it = iter(g["ev"])
+    core = [dict(n, end=n.get("fine0", n["end"])) for n in ns if not n.get("riempita")]; ok = B is not None and len(B[1]) > 3; g = beat_grid(core, B, M) if ok and steady(B[0]) >= STEADY else grid(core, M, B if ok else None)  # a steady beat is followed as it is heard; a free one only helps the search
+    h = snapper(g, [n["start"] for n in ns]); ev = []; it = iter(g["ev"])
     for n in ns:
         if n.get("riempita"): a, b = h(n["start"]), h(n["end"])
         else: e = next(it); a, b = e["start"], h(n["end"]) if "fine0" in n else e["end"]; b = max(b, e["end"])
@@ -106,17 +107,17 @@ def plan(ns, M=None):
     return g
 
 
-def solo(ns, path, title, M=None, composer=""):
+def solo(ns, path, title, M=None, composer="", B=None):
     """solo cello: the main melody"""
-    ns = clean(ns) if not any(k in n for n in ns for k in ("riempita", "fine0", "struck")) else ns; k = cello_shift(ns); g = plan(ns, M); ks = key_of(ns)
+    ns = clean(ns) if not any(k in n for n in ns for k in ("riempita", "fine0", "struck")) else ns; k = cello_shift(ns); g = plan(ns, M, B); ks = key_of(ns)
     nb = save([part(g["ev"], g, ks, "Cello", "BassClef", k)], path, title, composer); p = [n["pitch"] + k for n in ns]
     return dict(bars=nb, **g["info"], key=nks(ks), octave_shift=k // 12, range=[nm(min(p)), nm(max(p))]), ns, k, g
 
 
-def quartet(ns, P, out, stem, title, M=None, composer=""):
+def quartet(ns, P, out, stem, title, M=None, composer="", B=None):
     """quartet: melody to violin I, the other notes shared out between the parts; the cello has its own line"""
     from a2s.voices import assign, V, RANGE
-    ns = clean(ns) if not any(k in n for n in ns for k in ("riempita", "fine0", "struck")) else ns; g = plan(ns, M); B = []; h = snapper(g, [n["start"] for n in P])
+    ns = clean(ns) if not any(k in n for n in ns for k in ("riempita", "fine0", "struck")) else ns; g = plan(ns, M, B); B = []; h = snapper(g, [n["start"] for n in P])
     for n in P:
         p = n["pitch"]; p += 12 * max(0, -(-(36 - p) // 12)); a, b = max(0.0, h(n["start"])), h(n["end"])
         if b > a and not any(x["pitch"] == p and x["start"] < b and a < x["end"] for x in B): B.append(dict(start=a, end=b, pitch=p, trem=n["trem"]))
@@ -164,14 +165,19 @@ def muscriptor():
     return shutil.which("muscriptor") or next((str(p) for p in [Path.home() / ".local/bin/muscriptor"] if p.exists()), None)
 
 
-def transcribe(audio, out, title=None, composer="", ensemble=False, meter=None, instruments=ORCHESTRA, melody_only=False, poly_json=None, poly_melody=None, keep=None, feat=None, head="models/B_all.safetensors", vote=1.0, step=lambda i: None):
+def transcribe(audio, out, title=None, composer="", ensemble=False, meter=None, instruments=ORCHESTRA, melody_only=False, poly_json=None, poly_melody=None, keep=None, feat=None, head=None, vote=1.0, step=lambda i: None):
     """recording -> files in `out`. Returns the summary, also saved as <name>.json"""
     audio, o = Path(audio), Path(out); o.mkdir(parents=True, exist_ok=True); st = audio.stem; T = title or st; step(0)
-    if feat: f = np.load(feat)
+    from a2s.model import probs, DEC
+    from sheetsage2_refined.melody import line_notes
+    B = None
+    if feat: pr = probs(load_head(Path(head or "models/B_all.safetensors")), np.load(feat))
     else:
-        from a2s.feats import Extractor, load_waveform, SR
-        f = Extractor()(load_waveform(audio, SR))
-    h = load_head(Path(head)); P = None; step(1)
+        from a2s.feats import load_waveform, SR
+        from a2s.listen import listen
+        from a2s.beats import track
+        w = load_waveform(audio, SR); pr = listen(w, [head] if head else None, lora=not head); B = track(w)
+    end = len(pr["melody_pitch"]) / 25; P = None; step(1)
     if ensemble or not melody_only:
         from a2s.voices import poly
         from a2s.ghost import clean_poly
@@ -183,21 +189,19 @@ def transcribe(audio, out, title=None, composer="", ensemble=False, meter=None, 
             if r.returncode: raise RuntimeError("MuScriptor could not read this recording: " + (r.stderr.strip().splitlines() or ["no details"])[-1][:200])
         P = clean_poly(poly(pj), str(audio))
     step(2)
-    if melody_only: ns = clean(notes(h, f))
+    if melody_only: ns = clean(line_notes(pr, **DEC))
     else:
         from a2s.fuse import fuse
-        from a2s.model import probs, DEC
-        from sheetsage2_refined.melody import line_notes
         from a2s.complete import octaves, fill, repeats
-        Q = clean_poly(poly(poly_melody), str(audio)) if poly_melody else P; pr = probs(h, f); ns = repeats(clean(line_notes(fuse(pr, Q, vote, 0), **DEC)), Q, pr["melody_on"])
+        Q = clean_poly(poly(poly_melody), str(audio)) if poly_melody else P; ns = repeats(clean(line_notes(fuse(pr, Q, vote, vote), **DEC)), Q, pr["melody_on"])
         if keep: x, y = map(float, keep[1:]); ns = sorted([n for n in ns if not x <= n["start"] < y] + [n for n in json.load(open(keep[0]))["note"] if x <= n["start"] < y], key=lambda n: n["start"])
-        if len(ns) > 1: ns = fill(octaves(ns, Q), P, len(f) / 25)
+        if len(ns) > 1: ns = fill(octaves(ns, Q), P, end)
     if len(ns) < 2: raise NoMelody("No melody found. Try a recording where one tune stands out clearly.")
     if ensemble:
-        info, parts, g = quartet(ns, P, o, st, T, meter, composer); cello = parts[3]; step(3)
+        info, parts, g = quartet(ns, P, o, st, T, meter, composer, B); cello = parts[3]; step(3)
         overlay(audio, [(40, parts[0], 100), (40, parts[1], 72), (41, parts[2], 72), (42, cello, 84)], o / f"{st}_quartet.wav"); overlay(audio, [(42, cello, 100)], o / f"{st}_cello.wav"); N_ = parts
     else:
-        info, ns, k, g = solo(ns, o / f"{st}_cello.musicxml", T, meter, composer); cello = [dict(start=n["start"], end=n["end"], pitch=n["pitch"] + k) for n in ns]; step(3)
+        info, ns, k, g = solo(ns, o / f"{st}_cello.musicxml", T, meter, composer, B); cello = [dict(start=n["start"], end=n["end"], pitch=n["pitch"] + k) for n in ns]; step(3)
         overlay(audio, [(42, cello, 100)], o / f"{st}_cello.wav"); N_ = ns
     r = dict(title=T, ensemble=bool(ensemble), info=info, note=N_, cello=cello, beats=[round(float(g["to_sec"](q / 2)), 3) for q in range(int(g["end"] * 2) + 1)])
     json.dump(r, open(o / f"{st}.json", "w"), ensure_ascii=False, indent=1); return r
@@ -208,5 +212,5 @@ if __name__ == "__main__":
     a.add_argument("audio"); a.add_argument("--out", required=True, help="folder for the results"); a.add_argument("--title", "--titolo"); a.add_argument("--composer", "--autore", default="")
     a.add_argument("--ensemble", nargs="?", const="quartet", choices=["quartet", "quartetto"]); a.add_argument("--meter", "--misura", type=int, choices=(3, 4, 5, 6), help="beats per bar, if you know it")
     a.add_argument("--instruments", "--strumenti", default=ORCHESTRA, help="instruments in the recording (names from `muscriptor list-instruments`); naming them helps a lot")
-    a.add_argument("--melody-only", "--semplice", action="store_true", help="melody model alone, without MuScriptor"); a.add_argument("--poly", help="MuScriptor notes already computed (JSON)"); a.add_argument("--poly-melody", "--poly-melodia"); a.add_argument("--keep", "--fisso", nargs=3, metavar=("JSON", "FROM", "TO"), help="keep this stretch of an earlier result"); a.add_argument("--feat"); a.add_argument("--head", default="models/B_all.safetensors"); a.add_argument("--vote", "--voto", type=float, default=1); a = a.parse_args()
+    a.add_argument("--melody-only", "--semplice", action="store_true", help="melody model alone, without MuScriptor"); a.add_argument("--poly", help="MuScriptor notes already computed (JSON)"); a.add_argument("--poly-melody", "--poly-melodia"); a.add_argument("--keep", "--fisso", nargs=3, metavar=("JSON", "FROM", "TO"), help="keep this stretch of an earlier result"); a.add_argument("--feat"); a.add_argument("--head", help="use this melody head alone, once (default: all the models, averaged)"); a.add_argument("--vote", "--voto", type=float, default=1); a = a.parse_args()
     r = transcribe(a.audio, a.out, a.title, a.composer, bool(a.ensemble), a.meter, a.instruments, a.melody_only, a.poly, a.poly_melody, a.keep, a.feat, a.head, a.vote, lambda i: print(STEPS[i], flush=True)); print(json.dumps(r["info"], ensure_ascii=False))

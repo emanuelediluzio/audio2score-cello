@@ -30,7 +30,9 @@ def orch_notes(name, shift=0, rate=1.0):
     return out
 
 
-def work(n): return re.sub(r"-ex\d+$", "", n)
+def work(n):
+    """the whole composition: movements of one symphony or suite count as one work"""
+    m = re.match(r".*?-(S\d+|Scheherazade|PeerGynt|PicturesExhibition)", n); return m[0] if m else re.sub(r"-ex\d+$", "", n)
 
 
 def folds(k=4):  # excerpts of one work always share a fold

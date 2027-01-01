@@ -61,61 +61,87 @@ Tell it which instruments are playing whenever you can: it makes a big differenc
 
 ```mermaid
 flowchart TD
-    A[Recording] --> B["Melody<br/>SheetSage2 encoder + retrained melody head"]
+    A[Recording] --> B["Melody<br/>three adapted SheetSage2 models,<br/>each hears seven transpositions"]
+    A --> K["Beats and barlines<br/>SheetSage2 beat head"]
     A --> C["Every note<br/>MuScriptor"]
     C --> D["Ghost bass filter<br/>drops low notes with no energy of their own"]
     B --> E["Completion<br/>octaves, gaps, repeated notes"]
     D --> E
-    E --> F["Rhythm<br/>tempo, metre and bars found together"]
+    E --> F["Rhythm<br/>notes placed on the beats that are heard"]
+    K --> F
     F --> G[Solo cello]
     F --> H["Four parts<br/>melody, two inner voices, bass"]
     D --> H
     H --> I[Quartet score and cello part]
 ```
 
-Two neural networks listen, one for the melody and one for everything else. The steps after them are plain algorithms you can read in `a2s/`: `ghost.py`, `complete.py`, `notate.py`, `voices.py`, `score.py`.
+Neural networks listen for the melody, the beats and all the other notes. The steps after them are plain algorithms you can read in `a2s/`: `ghost.py`, `complete.py`, `beats.py`, `notate.py`, `voices.py`, `score.py`.
 
 ## How good is it?
 
-**Melody**, on the 64 symphonic excerpts of [ORCHSET](https://zenodo.org/records/1289786). Share of melody frames with the right pitch, each work scored by a model that never saw it:
+**Melody**, on the 64 symphonic excerpts of [ORCHSET](https://zenodo.org/records/1289786). Share of melody frames with the right pitch. Whole compositions are held out: no model is tested on a piece it was trained on.
 
-| Model | Right pitch | Change (95% CI) |
-|---|---|---|
-| SheetSage2-Refined melody head, as released | 71.3% | |
-| retrained on synthetic orchestra only | 68.4% | −2.9 points [−8.9, +2.8] |
-| **retrained on ORCHSET** | **78.4%** | **+7.2 points [+1.1, +14.3]** |
-| retrained on both | 76.3% | +5.1 points [−0.7, +11.2] |
-| retrained on ORCHSET, then completion | 79.3% | interval not computed |
+| Model | Right pitch | Right note, any octave | Change in pitch (95% CI) |
+|---|---|---|---|
+| highest note heard by MuScriptor | 61.5% | 78.9% | |
+| SheetSage2-Refined melody head, as released | 71.3% | 89.8% | |
+| head retrained on synthetic orchestra only | 68.4% | 80.0% | −2.9 points [−9.0, +2.6] |
+| head retrained on ORCHSET | 76.6% | 90.4% | +5.3 points [−2.9, +12.6] |
+| encoder adapted too (LoRA) | 79.5% | 90.3% | +8.2 points [−0.2, +15.7] |
+| **all three averaged over seven transpositions, with MuScriptor's vote** (used by the app) | **80.5%** | **91.7%** | **+9.3 points [+0.2, +17.8]** |
 
-The released `models/B_all.safetensors` is trained on all 64 excerpts, so its own score cannot be measured on them: 78.4% is the cross-validated estimate for the recipe.
+What is left is mostly the octave. The released weights are trained on all 64 excerpts, so their own score cannot be measured on them: 80.5% is the cross-validated estimate for the recipe.
 
 **Cello part**, on seven quartet movements by Haydn, Mozart and Beethoven kept aside from tuning. Time-weighted F1 against the real cello part, given the true melody:
 
-| Starting from | F1 |
-|---|---|
-| the exact notes of the score | 0.90 |
-| audio, instruments not named, no filter | 0.61 |
-| audio, generic orchestra list + filter | 0.78 |
-| audio, strings named + filter | 0.83 |
+| Starting from | This system | Cello = lowest note |
+|---|---|---|
+| the exact notes of the score | 0.90 | 0.86 |
+| audio, instruments not named, no filter | 0.61 | 0.51 |
+| audio, generic orchestra list + filter | 0.78 | 0.76 |
+| audio, strings named + filter | 0.83 | 0.83 |
+
+On a good transcription the simple rule is as good for the cello; the search is still needed for the two inner voices.
+
+**Rhythm**, on 169 folk songs played with a free tempo and rendered with chords:
+
+| Method | Note lengths right | Duple or triple metre right |
+|---|---|---|
+| notes alone | 87% | 63% |
+| always follow the beat tracker | 75% | 79% |
+| **notes and heard beats together** (used by the app) | **88%** | **87%** |
+
+On the seven quartet movements, which keep a strict tempo, right note lengths go from 80% with the notes alone to 97%.
 
 That audio is rendered from the scores with synthetic strings. Real quartet recordings have not been measured. Raw numbers are in [`results/`](results).
 
 ## Known limits
 
-- Metre is the weakest part: in tests on folk songs, pieces in 3/4 were often read as something else. Set it by hand if you know it.
+- Metre can be wrong, above all for a melody without accompaniment (68% right in our test) and for pieces in 3/4. Set it by hand if you know it.
+- The melody is sometimes written in the wrong octave.
 - Dense climaxes and very free tempo are still unreliable.
 - No cellist has reviewed the parts yet. If you play, please open an issue and tell me what is wrong.
 
 ## Repeat the experiments
 
-`bash setup.sh --orchset` downloads ORCHSET. Training is in `a2s/train.py`, the experiment queue in `scripts/`, the tests in `a2s/test*.py`.
+`bash setup.sh --orchset` downloads ORCHSET. Training is in `a2s/train.py` (melody head) and `a2s/lora.py` (encoder, made for a cloud GPU; about ten minutes per fold on a T4). The queue is in `scripts/exps.sh`. Then:
+
+```bash
+export PYTHONPATH=.
+.venv/bin/python -m a2s.paper_melody          # melody head, baselines
+.venv/bin/python -m a2s.ensemble              # adapted encoder, averaging, vote
+.venv/bin/python -m a2s.paper_cello notes     # cello part from the exact notes; "audio" from recordings
+.venv/bin/python -m a2s.testbeats render      # rhythm on folk songs; then "track", then "score"
+```
+
+`a2s/octave.py` and `a2s/register.py` are two attempts at fixing octave errors that did not work; they are kept so nobody has to try them again.
 
 ## Credits and licences
 
-- [SheetSage2](https://huggingface.co/m-a-p/SheetSage2) by m-a-p: the encoder. [SheetSage2-Refined](https://huggingface.co/anime-song/SheetSage2-Refined) by anime-song: the merged encoder and the original melody head, weights CC BY-NC 4.0, code MIT.
+- [SheetSage2](https://huggingface.co/m-a-p/SheetSage2) by m-a-p: the encoder. [SheetSage2-Refined](https://huggingface.co/anime-song/SheetSage2-Refined) by anime-song: the merged encoder, the original melody head and the beat head, weights CC BY-NC 4.0, code MIT.
 - [ORCHSET](https://zenodo.org/records/1289786) by Bosch, Marxer and Gómez: melody annotations, CC BY-NC-SA 4.0.
 - [MuScriptor](https://github.com/muscriptor/muscriptor) by Kyutai and Mirelo: polyphonic transcription, code MIT, weights CC BY-NC 4.0.
 - Verovio, MuseScore and music21 for notation.
-- `models/B_all.safetensors` derives from the first two: **CC BY-NC-SA 4.0, non-commercial use only** (see [`models/LICENSE`](models/LICENSE)).
+- `models/B_all.safetensors` and `models/lora.safetensors` derive from the first two: **CC BY-NC-SA 4.0, non-commercial use only** (see [`models/LICENSE`](models/LICENSE)).
 
 Only use recordings you have the right to use. A transcription of a protected piece is still protected.

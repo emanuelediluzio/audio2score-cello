@@ -54,7 +54,7 @@ async function library() {
 
 /* progress */
 function progress() {
-  $("#headline").textContent = job.state === "waiting" ? "Waiting for the score before this one" : "Writing “" + job.title + "”"; $("#sub").textContent = "This usually takes a minute or two. You can leave this page open and come back.";
+  $("#headline").textContent = job.state === "waiting" ? "Waiting for the score before this one" : "Writing “" + job.title + "”"; $("#sub").textContent = "A three-minute song takes about four minutes. You can leave this page open and come back.";
   $("#steps").replaceChildren(...STEPS.map((s, i) => el("li", { textContent: s + (i < job.step ? ", done" : ""), className: i < job.step ? "ok" : i === job.step && job.state === "running" ? "on" : "" }))); W = 0;
 }
 async function route() {

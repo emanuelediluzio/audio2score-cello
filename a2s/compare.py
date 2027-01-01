@@ -4,7 +4,7 @@ from a2s.train import folds, work
 from a2s.evaluate import R, mean
 L = lambda n: json.load(open(R / f"out/orchset_{n}.json")); base = L("melody-m4"); fd = folds()
 M = {"base": base, "A synthetic": L("A_synth")}
-for t, n in (("B orchset", "B_orch"), ("C both", "C_both")): M[t] = {k: v for f in range(4) for k, v in L(f"{n}_f{f}").items()}
+for t, n in (("B orchset", "W_orch"), ("C both", "W_both")): M[t] = {k: v for f in range(4) for k, v in L(f"{n}_f{f}").items()}
 ws = sorted({work(n) for n in base}); g = {w: [n for n in base if work(n) == w] for w in ws}; rng = np.random.default_rng(0)
 for t, r in M.items():
     assert set(r) == set(base); line = f"{t:12s} {mean(r)}"

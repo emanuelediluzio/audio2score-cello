@@ -1,0 +1,30 @@
+works 19 excerpts 64
+system RPA RCA OA VR VFA
+base                 [0.713 0.898 0.676 0.978 0.801] RPA CI [0.645 0.804]
+synthetic            [0.684 0.8   0.669 0.877 0.611] RPA CI [0.62  0.763]
+orchset              [0.766 0.904 0.733 0.973 0.755] RPA CI [0.704 0.828]
+both                 [0.743 0.887 0.712 0.958 0.725] RPA CI [0.682 0.817]
+highest note         [0.615 0.789 0.581 0.976 0.893] RPA CI [0.523 0.703]
+orchset+vote         [0.773 0.901 0.741 0.969 0.738] RPA CI [0.71  0.839]
+orchset+completion   [0.782 0.903 0.748 0.971 0.768] RPA CI [0.717 0.849]
+melodia              [0.294 0.555 0.225 0.606 0.402] RPA CI [0.23  0.354]
+synthetic - base: dRPA -0.029 [-0.09   0.026] better on 8/19 works
+synthetic - base: dRCA -0.098 [-0.121 -0.066] better on 1/19 works
+orchset - base: dRPA +0.053 [-0.029  0.126] better on 13/19 works
+orchset - base: dRCA +0.007 [-0.007  0.019] better on 11/19 works
+both - base: dRPA +0.030 [-0.045  0.093] better on 13/19 works
+both - base: dRCA -0.011 [-0.022 -0.   ] better on 8/19 works
+both - orchset: dRPA -0.024 [-0.047  0.003] better on 8/19 works
+both - orchset: dRCA -0.017 [-0.029 -0.003] better on 6/19 works
+orchset - highest note: dRPA +0.151 [0.087 0.239] better on 17/19 works
+orchset - highest note: dRCA +0.115 [0.078 0.162] better on 18/19 works
+base - highest note: dRPA +0.098 [0.004 0.199] better on 16/19 works
+base - highest note: dRCA +0.108 [0.069 0.16 ] better on 17/19 works
+orchset+vote - orchset: dRPA +0.007 [-0.001  0.016] better on 11/19 works
+orchset+vote - orchset: dRCA -0.003 [-0.005 -0.001] better on 4/19 works
+orchset+completion - orchset: dRPA +0.015 [0.004 0.029] better on 11/19 works
+orchset+completion - orchset: dRCA -0.002 [-0.005  0.002] better on 5/19 works
+orchset+completion - base: dRPA +0.069 [-0.014  0.141] better on 13/19 works
+orchset+completion - base: dRCA +0.005 [-0.012  0.021] better on 11/19 works
+orchset - melodia: dRPA +0.472 [0.404 0.553] better on 19/19 works
+orchset - melodia: dRCA +0.349 [0.295 0.398] better on 19/19 works
