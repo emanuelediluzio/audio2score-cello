@@ -171,6 +171,8 @@ export PYTHONPATH=.
 
 ## Credits and licences
 
+The code is released under the [MIT licence](LICENSE). The weights are for non-commercial use only (CC BY-NC-SA 4.0); they are also on [Hugging Face](https://huggingface.co/emanuelediluzio/audio2score-melody).
+
 - [SheetSage2](https://huggingface.co/m-a-p/SheetSage2) by m-a-p: the encoder. [SheetSage2-Refined](https://huggingface.co/anime-song/SheetSage2-Refined) by anime-song: the merged encoder, the original melody head and the beat head, weights CC BY-NC 4.0, code MIT.
 - [ORCHSET](https://zenodo.org/records/1289786) by Bosch, Marxer and Gómez: melody annotations, CC BY-NC-SA 4.0.
 - [MuScriptor](https://github.com/muscriptor/muscriptor) by Kyutai and Mirelo: polyphonic transcription, code MIT, weights CC BY-NC 4.0.
