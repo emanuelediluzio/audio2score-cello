@@ -1,10 +1,11 @@
-# Audio2Score for cello
+# Audio2Score
 
-Drop in a recording and get a cello part you can read, hear and download.
+Drop in a recording and get a part you can read, hear and download: for cello, violin, flute, guitar or piano.
 
 ![Solo cello score of Ode to Joy, with the note being played highlighted on the page and on the cello strings](docs/img/solo.png)
 
-- **Solo cello** (default): the cello plays the main melody of the piece.
+- **Cello** (default), **violin**, **flute**, **guitar**: the main melody of the piece, in the instrument's range and clef.
+- **Piano**: the melody in the right hand; in the left, the bass and chords that were heard under it, within the reach of one hand.
 - **String quartet**: the melody goes to the violins and the cello plays its own part.
 
 Every note comes from the recording, sometimes moved by an octave to fit the instrument. Nothing is made up to fill the page.
@@ -15,9 +16,13 @@ It runs on your own computer: recordings are never uploaded anywhere.
 
 | Drop in a song | Watch it work |
 |---|---|
-| ![Start screen: four cello strings and a button to choose a recording](docs/img/start.png) | ![Progress screen: each string is one step](docs/img/working.png) |
+| ![Start screen: the strings of the chosen instrument, a button to choose a recording and the list of instruments](docs/img/start.png) | ![Progress screen: each string is one step](docs/img/working.png) |
 
-Each string is one step of the work. Once the score is ready, the strings show where the note is stopped on the cello while the music plays.
+Each string is one step of the work. Once the score is ready, the top of the page shows how to play each note while the music runs: where to stop the string, which fret, which keys. For the flute, the notes run past on a stave.
+
+| Piano | Guitar |
+|---|---|
+| ![Piano score of Ode to Joy on two staves, with the keys being played lit up](docs/img/piano.png) | ![Guitar part of Ode to Joy, with the fret of the current note marked](docs/img/guitar.png) |
 
 ![String quartet score with full score and cello part tabs](docs/img/quartet.png)
 
@@ -51,7 +56,8 @@ No recording at hand? Press **Try it with Ode to Joy**.
 
 ```bash
 export PYTHONPATH=.
-.venv/bin/python -m a2s.score song.mp3 --out out/song --title "My song"
+.venv/bin/python -m a2s.score song.mp3 --out out/song --title "My song"                     # cello
+.venv/bin/python -m a2s.score song.mp3 --out out/song --title "My song" --for piano         # or violin, flute, guitar
 .venv/bin/python -m a2s.score song.mp3 --out out/song --title "My song" --ensemble --instruments violin,viola,cello
 ```
 
@@ -69,13 +75,14 @@ flowchart TD
     D --> E
     E --> F["Rhythm<br/>notes placed on the beats that are heard"]
     K --> F
-    F --> G[Solo cello]
+    F --> G["Solo part<br/>cello, violin, flute, guitar or piano"]
     F --> H["Four parts<br/>melody, two inner voices, bass"]
+    D --> G
     D --> H
     H --> I[Quartet score and cello part]
 ```
 
-Neural networks listen for the melody, the beats and all the other notes. The steps after them are plain algorithms you can read in `a2s/`: `ghost.py`, `complete.py`, `beats.py`, `notate.py`, `voices.py`, `score.py`.
+Neural networks listen for the melody, the beats and all the other notes. The steps after them are plain algorithms you can read in `a2s/`: `ghost.py`, `complete.py`, `beats.py`, `notate.py`, `voices.py`, `instruments.py`, `score.py`.
 
 ## How good is it?
 
@@ -120,7 +127,8 @@ That audio is rendered from the scores with synthetic strings. Real quartet reco
 - Metre can be wrong, above all for a melody without accompaniment (68% right in our test) and for pieces in 3/4. Set it by hand if you know it.
 - The melody is sometimes written in the wrong octave.
 - Dense climaxes and very free tempo are still unreliable.
-- No cellist has reviewed the parts yet. If you play, please open an issue and tell me what is wrong.
+- The guitar part is the melody only, without chords or tablature.
+- No musician has reviewed the parts yet. If you play, please open an issue and tell me what is wrong.
 
 ## Repeat the experiments
 

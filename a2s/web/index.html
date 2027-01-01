@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Audio2Score for cello</title><link rel="stylesheet" href="app.css">
+<title>Audio2Score</title><link rel="stylesheet" href="app.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23701d1a'/%3E%3Cpath d='M9 4v24M14 4v24M19 4v24M24 4v24' stroke='%23dfe5e8' stroke-width='1.6'/%3E%3Ccircle cx='19' cy='18' r='4' fill='%23f0b13f'/%3E%3C/svg%3E">
 </head>
 <body data-view="start">
 <header id="body">
   <div class="top"><button id="home" type="button">Audio2Score</button><button id="again" type="button">New score</button></div>
-  <div class="lead"><h1 id="headline">Drop in a song and get the cello part</h1><p id="sub">Solo cello plays the main tune. In a quartet, it gets its own line.</p></div>
+  <div class="lead"><h1 id="headline">Drop in a song and get the part you play</h1><p id="sub">Cello, violin, flute, guitar or piano, written in the right range and clef.</p></div>
   <div id="neck">
     <canvas id="strings" aria-hidden="true"></canvas>
     <ol id="steps" aria-live="polite"></ol>
-    <label id="drop"><input id="file" type="file" accept=".mp3,.wav,.flac,.ogg,.m4a,.aac,.aif,.aiff,audio/*"><span id="dropText">Choose a recording</span><small id="dropHint">or drop it on the strings</small></label>
+    <label id="drop"><input id="file" type="file" accept=".mp3,.wav,.flac,.ogg,.m4a,.aac,.aif,.aiff,audio/*"><span id="dropText">Choose a recording</span><small id="dropHint">or drop it here</small></label>
   </div>
   <p id="alert" role="alert" hidden></p>
   <div id="player">
@@ -23,15 +23,19 @@
 </header>
 <main>
   <form id="setup">
-    <fieldset id="mode"><legend>What should the cello play?</legend>
-      <label><input type="radio" name="ensemble" value="0" checked><span><b>Solo cello</b>The main tune, from start to finish</span></label>
-      <label><input type="radio" name="ensemble" value="1"><span><b>String quartet</b>Violins carry the tune, the cello plays its own part</span></label>
+    <fieldset id="mode"><legend>What do you play?</legend>
+      <label><input type="radio" name="play" value="cello" checked><span><b>Cello</b>The main tune, in bass clef</span></label>
+      <label><input type="radio" name="play" value="violin"><span><b>Violin</b>The main tune, in treble clef</span></label>
+      <label><input type="radio" name="play" value="flute"><span><b>Flute</b>The main tune, from middle C up</span></label>
+      <label><input type="radio" name="play" value="guitar"><span><b>Guitar</b>The main tune, one note at a time</span></label>
+      <label><input type="radio" name="play" value="piano"><span><b>Piano</b>Tune in the right hand, what was heard underneath in the left</span></label>
+      <label><input type="radio" name="play" value="quartet"><span><b>String quartet</b>Violins carry the tune, the cello plays its own part</span></label>
     </fieldset>
     <div class="fields">
       <label>Title<input name="title" maxlength="120" autocomplete="off"></label>
       <label>Composer<input name="composer" maxlength="120" autocomplete="off"></label>
       <label>Beats per bar<select name="meter"><option value="">Work it out</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-      <label>What is playing?<select name="instruments"><option value="">Orchestra or film music</option><option value="violin,viola,cello">Strings only</option><option value="acoustic_piano">Piano</option><option value="violin,viola,cello,acoustic_piano">Strings and piano</option><option value="voice,acoustic_piano,acoustic_guitar,clean_electric_guitar,electric_bass,drums,string_ensemble,synth_pad,synth_lead">Song with voice or band</option></select></label>
+      <label>What is in the recording?<select name="instruments"><option value="">Orchestra or film music</option><option value="violin,viola,cello">Strings only</option><option value="acoustic_piano">Piano</option><option value="violin,viola,cello,acoustic_piano">Strings and piano</option><option value="voice,acoustic_piano,acoustic_guitar,clean_electric_guitar,electric_bass,drums,string_ensemble,synth_pad,synth_lead">Song with voice or band</option></select></label>
     </div>
     <div class="go"><button id="write" type="submit" disabled>Write the score</button><button id="demo" type="button">Try it with Ode to Joy</button></div>
   </form>

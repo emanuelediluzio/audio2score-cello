@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 import numpy as np
+from a2s.instruments import ALL as INSTRUMENTS
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB, JOBS, DEMO = ROOT / "a2s/web", ROOT / "out/app", ROOT / "examples/ode_to_joy.mp3"
@@ -34,23 +35,23 @@ def engrave(xml, beats, stem):
 
 
 def work(i):
-    from a2s.score import transcribe, NoMelody
-    j = load(i); d = JOBS / i; src = d / j["file"]; t0 = time.time(); save(i, state="running", step=0, started=t0)
+    from a2s.score import transcribe, NoMelody, ALL
+    j = load(i); inst = j.get("instrument", "cello"); d = JOBS / i; src = d / j["file"]; t0 = time.time(); save(i, state="running", step=0, started=t0)
     try:
         if src.suffix in {".m4a", ".aac", ".aif", ".aiff"}:
             if not shutil.which("afconvert"): raise RuntimeError("This format needs macOS to convert it. Save the recording as MP3 or WAV and try again.")
             w = d / "song.wav"; r = subprocess.run(["afconvert", "-f", "WAVE", "-d", "LEI16", str(src), str(w)], capture_output=True)
             if r.returncode: raise RuntimeError("This file could not be read as audio. Save it as MP3 or WAV and try again.")
             src = w
-        r = transcribe(src, d, j["title"], j["composer"], j["ensemble"], j["meter"], **({"instruments": j["instruments"]} if j["instruments"] else {}), step=lambda s: save(i, step=s))
+        r = transcribe(src, d, j["title"], j["composer"], j["ensemble"], j["meter"], **({"instruments": j["instruments"]} if j["instruments"] else {}), inst=inst, step=lambda s: save(i, step=s))
         views = []
-        for key, label in ([("quartet", "Full score")] if j["ensemble"] else []) + [("cello", "Cello part" if j["ensemble"] else "Cello")]:
+        for key, label in ([("quartet", "Full score")] if j["ensemble"] else []) + [("cello", "Cello part") if j["ensemble"] else (inst, ALL[inst].name)]:
             xml = d / f"{src.stem}_{key}.musicxml"; n, ev = engrave(xml, r["beats"], f"{src.stem}_{key}"); files = {"MusicXML": xml.name, "MIDI": f"{src.stem}_{key}.mid"}
             if mscore():
                 pdf = xml.with_suffix(".pdf"); subprocess.run([mscore(), "-o", str(pdf), str(xml)], capture_output=True, timeout=120)
                 if pdf.exists(): files = {"PDF": pdf.name} | files
             views.append(dict(key=key, label=label, pages=[f"{src.stem}_{key}-{k}.svg" for k in range(1, n + 1)], audio=f"{src.stem}_{key}.wav", files=files, events=ev))
-        json.dump(dict(views=views, cello=[[round(n["start"], 3), round(n["end"], 3), n["pitch"]] for n in r["cello"]], info=r["info"]), open(d / "result.json", "w")); save(i, state="done", took=round(time.time() - t0))
+        json.dump(dict(views=views, instrument=r["instrument"], **{k: [[round(n["start"], 3), round(n["end"], 3), n["pitch"]] for n in r[k]] for k in ("line", "left")}, info=r["info"]), open(d / "result.json", "w")); save(i, state="done", took=round(time.time() - t0))
     except (NoMelody, RuntimeError) as e: save(i, state="failed", error=str(e))
     except Exception as e: traceback.print_exc(); save(i, state="failed", error="This recording could not be turned into a score. The details are in the terminal window.")
 
@@ -98,7 +99,7 @@ class H(BaseHTTPRequestHandler):
         if not m[2]: return self.send(200, load(m[1]))
         if m[2] == "result": return self.file(JOBS / m[1] / "result.json")
         name = None
-        if "download" in parse_qs(u.query): name = (re.sub(r"[^A-Za-z0-9 _-]", "", load(m[1])["title"]).strip() or "score") + {"cello": " - cello", "quartet": " - quartet"}.get(Path(m[3]).stem.rsplit("_", 1)[-1], "") + Path(m[3]).suffix
+        if "download" in parse_qs(u.query): name = (re.sub(r"[^A-Za-z0-9 _-]", "", load(m[1])["title"]).strip() or "score") + " - " + Path(m[3]).stem.rsplit("_", 1)[-1] + Path(m[3]).suffix
         self.file(JOBS / m[1] / m[3], name)
     do_HEAD = do_GET
 
@@ -112,8 +113,8 @@ class H(BaseHTTPRequestHandler):
         else:
             with open(d / f"song{ext}", "wb") as f:
                 while n: b = self.rfile.read(min(n, 1 << 20)); f.write(b); n = n - len(b) if b else 0
-        meter = int(q["meter"]) if q.get("meter") in {"3", "4", "5", "6"} else None; ins = q.get("instruments", ""); ins = ins if re.fullmatch(r"[a-z_,]{0,400}", ins) else ""
-        j = save(i, id=i, file=f"song{ext}", created=time.time(), state="waiting", step=0, title="Ode to Joy" if demo else (q.get("title") or Path(q["name"]).stem)[:120], composer="Ludwig van Beethoven" if demo else q.get("composer", "")[:120], ensemble=q.get("ensemble") == "1", meter=meter, instruments="violin,viola,cello" if demo else ins); Q.put(i); self.send(201, j)
+        play = q.get("play", "cello"); play = play if play in INSTRUMENTS or play == "quartet" else "cello"; meter = int(q["meter"]) if q.get("meter") in {"3", "4", "5", "6"} else None; ins = q.get("instruments", ""); ins = ins if re.fullmatch(r"[a-z_,]{0,400}", ins) else ""
+        j = save(i, id=i, file=f"song{ext}", created=time.time(), state="waiting", step=0, title="Ode to Joy" if demo else (q.get("title") or Path(q["name"]).stem)[:120], composer="Ludwig van Beethoven" if demo else q.get("composer", "")[:120], ensemble=play == "quartet", instrument="cello" if play == "quartet" else play, meter=meter, instruments="violin,viola,cello" if demo else ins); Q.put(i); self.send(201, j)
 
     def do_DELETE(self):
         if not self.ok(True): return

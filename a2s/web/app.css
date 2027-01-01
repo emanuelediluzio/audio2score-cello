@@ -50,7 +50,7 @@ input[type=range]::-moz-range-thumb{width:1.15rem;height:1.15rem;border:0;border
 /* setup */
 main{padding:0 var(--pad) 4rem}
 #setup{padding:1.7rem 0 1rem;display:grid;gap:1.35rem}
-fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.9rem}
+fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:.9rem}
 legend{font:400 1.7rem var(--show);padding:0;margin-bottom:.8rem}
 #mode label{position:relative;cursor:pointer}
 #mode input{position:absolute;opacity:0}
