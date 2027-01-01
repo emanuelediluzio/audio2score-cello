@@ -1,0 +1,18 @@
+guitar: 30 recordings tested, 3 splits (right pitch, any octave, notes found)
+  before           [0.858 0.905 0.747]
+   1.1 min, 738 s  tuned [0.86  0.897 0.855] averaged with the one before [0.872 0.911 0.823] better in 3 splits
+   3.3 min, 733 s  tuned [0.872 0.907 0.874] averaged with the one before [0.879 0.918 0.839] better in 3 splits
+   8.4 min, 843 s  tuned [0.894 0.919 0.889] averaged with the one before [0.89  0.925 0.846] better in 3 splits
+flute: 42 recordings tested, 4 splits (right pitch, any octave, notes found)
+  before           [0.755 0.848 0.672]
+   1.2 min, 757 s  tuned [0.844 0.887 0.793] averaged with the one before [0.836 0.883 0.789] better in 4 splits
+   3.2 min, 786 s  tuned [0.858 0.891 0.838] averaged with the one before [0.85  0.888 0.826] better in 4 splits
+  10.2 min, 793 s  tuned [0.878 0.896 0.867] averaged with the one before [0.871 0.895 0.865] better in 4 splits
+
+starting from the encoder adapted to ORCHSET only
+guitar: 30 recordings tested, 3 splits (right pitch, any octave, notes found)
+  before           [0.905 0.918 0.817]
+   3.3 min, 738 s  tuned [0.875 0.91  0.878] averaged with the one before [0.902 0.925 0.856] better in 3 splits
+flute: 42 recordings tested, 4 splits (right pitch, any octave, notes found)
+  before           [0.855 0.883 0.819]
+   3.2 min, 671 s  tuned [0.857 0.888 0.835] averaged with the one before [0.865 0.89  0.846] better in 3 splits

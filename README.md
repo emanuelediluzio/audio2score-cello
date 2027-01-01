@@ -72,7 +72,7 @@ If it mishears an instrument or a style you care about, train it on your own rec
 .venv/bin/python -m a2s.score song.mp3 --out out/song --tuned models/oboe.safetensors
 ```
 
-It runs on your Mac. Only a small part of the network is trained, starting from the one the app uses. One recording in five is kept aside, and at the end you see how the model did on those before and after: if it did not improve, don't use it. The MIDI must be in time with the audio, to within a few hundredths of a second.
+It runs on your Mac: training takes about a quarter of an hour. Only a small part of the network is trained, starting from the one the app uses. One recording in five is kept aside, and at the end you see how the model did on those before and after: if it did not improve, don't use it. In our tests three minutes of guitar or flute music took a model that had never been trained on them from 82% of the notes to about 85% ([`results/finetune.txt`](results/finetune.txt)). The MIDI must be in time with the audio, to within a few hundredths of a second.
 
 ## How it works
 

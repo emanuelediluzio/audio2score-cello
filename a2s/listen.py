@@ -27,7 +27,7 @@ def adapt(ex, lora=LORA):
 
 
 def listen(wave, heads=(), shifts=SH, lora=True, tuned=None):
-    """24 kHz mono -> posterior dictionary for line_notes. heads: more heads, on the original encoder; lora: another file, or False for none; tuned: a head made by a2s.finetune, instead of the adapted one"""
+    """24 kHz mono -> posterior dictionary for line_notes. heads: more heads, on the original encoder; lora: another file, or False for none; tuned: a head made by a2s.finetune, averaged with the adapted one"""
     from sheetsage2_refined.heads import load_head
     w = torch.as_tensor(np.asarray(wave, np.float32)).squeeze(); ex = Extractor(); L = []; ref = {}
 
@@ -39,5 +39,5 @@ def listen(wave, heads=(), shifts=SH, lora=True, tuned=None):
         L.extend(l)
     with torch.no_grad():
         if heads: hear([load_head(Path(h)) for h in heads])
-        if lora: h = adapt(ex, LORA if lora is True else lora); hear([load_head(Path(tuned)) if tuned else h])
+        if lora: h = adapt(ex, LORA if lora is True else lora); hear([h] + ([load_head(Path(tuned))] if tuned else []))
     p, on = combine([combine(l) for l in L]); return dict(melody_pitch=p.astype(np.float32), melody_on=on.astype(np.float32), melody_offset=ref["off"], melody_vocal=on * 0)

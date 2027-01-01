@@ -88,7 +88,7 @@ def main():
     print("Listening to the recordings. This is the slow part, and it is done only once.", flush=True); ex = Extractor(); base = adapt(ex); X = read(a.dir, ex, SH); te = read(a.test, ex, SH) if a.test else X[::5]; tr = X if a.test else [x for i, x in enumerate(X) if i % 5]
     if not tr or not te: raise SystemExit("At least two recordings with their melody are needed.")
     print(f"training on {len(tr)} recordings ({sum(len(x[1][0]) for x in tr) / 1500:.1f} minutes), testing on {len(te)}", flush=True); head = fit(tr, base, a.steps); f = lambda r: f"right pitch {r[0]:.1%}, in any octave {r[1]:.1%}, notes found (F1) {r[2]:.1%}"
-    print("before:", f(measure([base], te))); print("after: ", f(measure([head], te)))
+    print("before:", f(measure([base], te))); print("after: ", f(measure([base, head], te)), "  (the new head averaged with the one before, as the app uses it)")
     dst = ROOT / f"models/{a.name}.safetensors"; save_file({k: v.contiguous() for k, v in head.state_dict().items()}, dst); print("saved", dst)
 
 
