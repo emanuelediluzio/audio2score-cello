@@ -1,0 +1,9 @@
+models/B_all.safetensors
+
+Adapted from the melody head "melody-m4" of SheetSage2-Refined by anime-song (CC BY-NC 4.0),
+https://huggingface.co/anime-song/SheetSage2-Refined
+Changes: input, convolution, recurrent and output layers retrained on the melody annotations of
+ORCHSET by J. J. Bosch, R. Marxer and E. Gomez (CC BY-NC-SA 4.0), https://zenodo.org/records/1289786
+
+Licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International:
+https://creativecommons.org/licenses/by-nc-sa/4.0/

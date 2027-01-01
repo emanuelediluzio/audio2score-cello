@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.DS_Store
+ext/
+data/
+out/
+models/*
+!models/B_all.safetensors
+!models/LICENSE
+*.wav
+dl.*

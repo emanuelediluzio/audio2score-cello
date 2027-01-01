@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audio2Score for cello</title><link rel="stylesheet" href="app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23701d1a'/%3E%3Cpath d='M9 4v24M14 4v24M19 4v24M24 4v24' stroke='%23dfe5e8' stroke-width='1.6'/%3E%3Ccircle cx='19' cy='18' r='4' fill='%23f0b13f'/%3E%3C/svg%3E">
+</head>
+<body data-view="start">
+<header id="body">
+  <div class="top"><button id="home" type="button">Audio2Score</button><button id="again" type="button">New score</button></div>
+  <div class="lead"><h1 id="headline">Drop in a song and get the cello part</h1><p id="sub">Solo cello plays the main tune. In a quartet, it gets its own line.</p></div>
+  <div id="neck">
+    <canvas id="strings" aria-hidden="true"></canvas>
+    <ol id="steps" aria-live="polite"></ol>
+    <label id="drop"><input id="file" type="file" accept=".mp3,.wav,.flac,.ogg,.m4a,.aac,.aif,.aiff,audio/*"><span id="dropText">Choose a recording</span><small id="dropHint">or drop it on the strings</small></label>
+  </div>
+  <p id="alert" role="alert" hidden></p>
+  <div id="player">
+    <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4l13 8-13 8z"/><path class="i-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    <output id="now">0:00</output><input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Position in the recording"><output id="total">0:00</output>
+    <div id="blend"><label for="mix">Recording</label><input id="mix" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="Balance between the recording and the score"><label for="mix">Score</label></div>
+  </div>
+</header>
+<main>
+  <form id="setup">
+    <fieldset id="mode"><legend>What should the cello play?</legend>
+      <label><input type="radio" name="ensemble" value="0" checked><span><b>Solo cello</b>The main tune, from start to finish</span></label>
+      <label><input type="radio" name="ensemble" value="1"><span><b>String quartet</b>Violins carry the tune, the cello plays its own part</span></label>
+    </fieldset>
+    <div class="fields">
+      <label>Title<input name="title" maxlength="120" autocomplete="off"></label>
+      <label>Composer<input name="composer" maxlength="120" autocomplete="off"></label>
+      <label>Beats per bar<select name="meter"><option value="">Work it out</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <label>What is playing?<select name="instruments"><option value="">Orchestra or film music</option><option value="violin,viola,cello">Strings only</option><option value="acoustic_piano">Piano</option><option value="violin,viola,cello,acoustic_piano">Strings and piano</option><option value="voice,acoustic_piano,acoustic_guitar,clean_electric_guitar,electric_bass,drums,string_ensemble,synth_pad,synth_lead">Song with voice or band</option></select></label>
+    </div>
+    <div class="go"><button id="write" type="submit" disabled>Write the score</button><button id="demo" type="button">Try it with Ode to Joy</button></div>
+  </form>
+  <section id="library" hidden><h2>Your scores</h2><ul id="list"></ul></section>
+  <section id="result">
+    <div class="bar"><div id="tabs" role="tablist" aria-label="Parts"></div><div id="files"></div></div>
+    <dl id="facts"></dl>
+    <div id="pages"></div>
+  </section>
+</main>
+<audio id="audio" preload="auto"></audio>
+<script src="app.js"></script>
+</body>
+</html>
