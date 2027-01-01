@@ -5,7 +5,6 @@ ext/
 data/
 out/
 models/*
-!models/B_all.safetensors
 !models/lora.safetensors
 !models/LICENSE
 *.wav

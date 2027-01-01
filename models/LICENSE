@@ -1,15 +1,15 @@
-models/B_all.safetensors
 models/lora.safetensors
 
 Adapted from SheetSage2-Refined by anime-song (CC BY-NC 4.0),
 https://huggingface.co/anime-song/SheetSage2-Refined
 which builds on SheetSage2 by m-a-p, https://huggingface.co/m-a-p/SheetSage2
-Changes:
-- B_all: input, convolution, recurrent and output layers of the melody head "melody-m4" retrained on
-  the melody annotations of ORCHSET
-- lora: low-rank corrections (rank 16) to the attention and feed-forward layers of the encoder, and
-  the melody head, trained on the same annotations
-ORCHSET is by J. J. Bosch, R. Marxer and E. Gomez (CC BY-NC-SA 4.0), https://zenodo.org/records/1289786
+Changes: low-rank corrections (rank 16) to the attention and feed-forward layers of the encoder, and
+the melody head, trained on
+- ORCHSET by J. J. Bosch, R. Marxer and E. Gomez (CC BY-NC-SA 4.0), https://zenodo.org/records/1289786
+- GuitarSet by Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello (CC BY 4.0), https://zenodo.org/records/3371780
+- MusicNet by J. Thickstun, Z. Harchaoui and S. Kakade (CC BY 4.0), https://zenodo.org/records/5120004
+- Traditional Flute Dataset by J. P. Braga Brum (CC BY-NC-SA 4.0), https://www.kaggle.com/datasets/jbraga/traditional-flute-dataset
+- POP909 by Z. Wang et al. (MIT), https://github.com/music-x-lab/POP909-Dataset
 
 Licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International:
 https://creativecommons.org/licenses/by-nc-sa/4.0/

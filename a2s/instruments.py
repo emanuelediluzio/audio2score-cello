@@ -18,7 +18,7 @@ def shift(ns, k):
 
 
 def left_hand(mel, P, span=14, most=3):
-    """notes under the melody -> [{start, end, pitches}] for one hand: at every new attack the lowest note and up to two more within a tenth. Beats. Only notes of the transcription."""
+    """notes under the melody -> [{start, end, pitches}] for one hand: at every new attack the lowest note and up to two more within 14 semitones. Beats. Only notes of the transcription."""
     top = lambda t: next((m["pitch"] for m in mel if m["start"] <= t < m["end"]), 200); N = [n for n in P if n["pitch"] < min(top(n["start"]), 67) and n["pitch"] >= 21]; out = []
     for t in sorted({n["start"] for n in N}):
         S = sorted({n["pitch"] for n in N if n["start"] == t}); held = sorted({n["pitch"] for n in N if n["start"] < t < n["end"]})

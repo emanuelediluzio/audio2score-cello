@@ -1,0 +1,251 @@
+
+orch: 64 recordings, 19 groups
+  highest note                   RPA 0.615 RCA 0.789 OA 0.581 shift nan onset F1 nan
+  released                       RPA 0.743 RCA 0.903 OA 0.705 shift 0.820 onset F1 nan
+  released +vote                 RPA 0.783 RCA 0.908 OA 0.743 shift 0.835 onset F1 nan
+  released +vote+completion      RPA 0.787 RCA 0.912 OA 0.745 shift 0.839 onset F1 nan
+  ORCHSET                        RPA 0.800 RCA 0.908 OA 0.770 shift 0.854 onset F1 nan
+  ORCHSET +vote                  RPA 0.798 RCA 0.911 OA 0.761 shift 0.859 onset F1 nan
+  ORCHSET +vote+completion       RPA 0.796 RCA 0.911 OA 0.760 shift 0.860 onset F1 nan
+  all                            RPA 0.808 RCA 0.911 OA 0.777 shift 0.862 onset F1 nan
+  all +vote                      RPA 0.808 RCA 0.915 OA 0.772 shift 0.875 onset F1 nan
+  all +vote+completion           RPA 0.809 RCA 0.915 OA 0.772 shift 0.875 onset F1 nan
+  released+ORCHSET               RPA 0.800 RCA 0.912 OA 0.765 shift 0.855 onset F1 nan
+  released+ORCHSET +vote         RPA 0.804 RCA 0.914 OA 0.765 shift 0.860 onset F1 nan
+  released+ORCHSET +vote+completion RPA 0.804 RCA 0.914 OA 0.765 shift 0.861 onset F1 nan
+  released+all                   RPA 0.806 RCA 0.913 OA 0.770 shift 0.858 onset F1 nan
+  released+all +vote             RPA 0.807 RCA 0.916 OA 0.768 shift 0.865 onset F1 nan
+  released+all +vote+completion  RPA 0.807 RCA 0.916 OA 0.768 shift 0.865 onset F1 nan
+  all three                      RPA 0.806 RCA 0.912 OA 0.772 shift 0.860 onset F1 nan
+  all three +vote                RPA 0.807 RCA 0.916 OA 0.767 shift 0.865 onset F1 nan
+  all three +vote+completion     RPA 0.806 RCA 0.916 OA 0.767 shift 0.864 onset F1 nan
+  all - released: RPA +0.065 [-0.006  0.133] OA +0.072 [0.002 0.138] onset F1 +nan [nan nan]
+  all - highest note: RPA +0.193 [0.128 0.282] OA +0.195 [0.132 0.28 ] onset F1 +nan [nan nan]
+  all - ORCHSET: RPA +0.008 [-0.011  0.026] OA +0.007 [-0.012  0.025] onset F1 +nan [nan nan]
+  all - released+all: RPA +0.002 [-0.016  0.021] OA +0.007 [-0.013  0.028] onset F1 +nan [nan nan]
+  all +vote - released: RPA +0.065 [-0.017  0.145] OA +0.067 [-0.011  0.143] onset F1 +nan [nan nan]
+  all +vote - highest note: RPA +0.193 [0.121 0.289] OA +0.190 [0.121 0.281] onset F1 +nan [nan nan]
+  all +vote - ORCHSET +vote: RPA +0.011 [-0.004  0.026] OA +0.010 [-0.004  0.025] onset F1 +nan [nan nan]
+  all +vote - released+all +vote: RPA +0.001 [-0.013  0.015] OA +0.004 [-0.01   0.017] onset F1 +nan [nan nan]
+  all +vote - all: RPA +0.000 [-0.023  0.021] OA -0.005 [-0.024  0.01 ] onset F1 +nan [nan nan]
+  all +vote+completion - released: RPA +0.066 [-0.017  0.146] OA +0.067 [-0.011  0.144] onset F1 +nan [nan nan]
+  all +vote+completion - highest note: RPA +0.194 [0.12  0.289] OA +0.191 [0.121 0.281] onset F1 +nan [nan nan]
+  all +vote+completion - ORCHSET +vote+completion: RPA +0.012 [-0.001  0.027] OA +0.012 [-0.002  0.026] onset F1 +nan [nan nan]
+  all +vote+completion - released+all +vote+completion: RPA +0.001 [-0.013  0.016] OA +0.004 [-0.01   0.018] onset F1 +nan [nan nan]
+  all +vote+completion - all: RPA +0.000 [-0.023  0.022] OA -0.005 [-0.024  0.011] onset F1 +nan [nan nan]
+
+guitar alone: 30 recordings, 6 groups
+  highest note                   RPA 0.885 RCA 0.889 OA 0.712 shift nan onset F1 0.828
+  pYIN                           RPA 0.811 RCA 0.840 OA 0.714 shift nan onset F1 nan
+  released                       RPA 0.854 RCA 0.898 OA 0.742 shift 0.884 onset F1 0.741
+  released +vote                 RPA 0.899 RCA 0.905 OA 0.757 shift 0.899 onset F1 0.777
+  released +vote+completion      RPA 0.899 RCA 0.905 OA 0.743 shift 0.899 onset F1 0.776
+  ORCHSET                        RPA 0.897 RCA 0.909 OA 0.756 shift 0.897 onset F1 0.801
+  ORCHSET +vote                  RPA 0.902 RCA 0.908 OA 0.740 shift 0.902 onset F1 0.795
+  ORCHSET +vote+completion       RPA 0.902 RCA 0.908 OA 0.740 shift 0.902 onset F1 0.795
+  all                            RPA 0.912 RCA 0.914 OA 0.869 shift 0.912 onset F1 0.909
+  all +vote                      RPA 0.929 RCA 0.930 OA 0.864 shift 0.929 onset F1 0.902
+  all +vote+completion           RPA 0.930 RCA 0.932 OA 0.844 shift 0.930 onset F1 0.901
+  released+ORCHSET               RPA 0.879 RCA 0.906 OA 0.750 shift 0.894 onset F1 0.773
+  released+ORCHSET +vote         RPA 0.900 RCA 0.907 OA 0.745 shift 0.900 onset F1 0.782
+  released+ORCHSET +vote+completion RPA 0.900 RCA 0.907 OA 0.742 shift 0.900 onset F1 0.782
+  released+all                   RPA 0.917 RCA 0.924 OA 0.846 shift 0.917 onset F1 0.877
+  released+all +vote             RPA 0.916 RCA 0.923 OA 0.806 shift 0.916 onset F1 0.860
+  released+all +vote+completion  RPA 0.916 RCA 0.923 OA 0.786 shift 0.916 onset F1 0.860
+  all three                      RPA 0.907 RCA 0.916 OA 0.812 shift 0.907 onset F1 0.839
+  all three +vote                RPA 0.909 RCA 0.915 OA 0.770 shift 0.909 onset F1 0.828
+  all three +vote+completion     RPA 0.909 RCA 0.915 OA 0.760 shift 0.909 onset F1 0.828
+  all - released: RPA +0.058 [0.012 0.132] OA +0.128 [0.086 0.191] onset F1 +0.168 [0.1  0.24]
+  all - highest note: RPA +0.027 [0.01  0.045] OA +0.157 [0.138 0.178] onset F1 +0.081 [0.059 0.102]
+  all - ORCHSET: RPA +0.015 [-0.016  0.051] OA +0.113 [0.09  0.137] onset F1 +0.108 [0.076 0.136]
+  all - released+all: RPA -0.004 [-0.018  0.011] OA +0.023 [0.009 0.037] onset F1 +0.032 [0.022 0.043]
+  all +vote - released: RPA +0.075 [0.03  0.144] OA +0.122 [0.08  0.186] onset F1 +0.161 [0.097 0.231]
+  all +vote - highest note: RPA +0.043 [0.03  0.059] OA +0.152 [0.133 0.171] onset F1 +0.074 [0.049 0.098]
+  all +vote - ORCHSET +vote: RPA +0.026 [0.007 0.046] OA +0.124 [0.106 0.145] onset F1 +0.107 [0.078 0.138]
+  all +vote - released+all +vote: RPA +0.012 [-0.002  0.03 ] OA +0.058 [0.046 0.072] onset F1 +0.042 [0.03  0.057]
+  all +vote - all: RPA +0.016 [0.011 0.023] OA -0.005 [-0.01   0.002] onset F1 -0.007 [-0.011 -0.002]
+  all +vote+completion - released: RPA +0.076 [0.03  0.144] OA +0.102 [0.056 0.174] onset F1 +0.160 [0.097 0.23 ]
+  all +vote+completion - highest note: RPA +0.045 [0.033 0.059] OA +0.131 [0.116 0.148] onset F1 +0.073 [0.049 0.097]
+  all +vote+completion - ORCHSET +vote+completion: RPA +0.028 [0.008 0.048] OA +0.104 [0.09  0.117] onset F1 +0.106 [0.078 0.136]
+  all +vote+completion - released+all +vote+completion: RPA +0.014 [-0.001  0.031] OA +0.058 [0.046 0.072] onset F1 +0.042 [0.03  0.056]
+  all +vote+completion - all: RPA +0.018 [0.011 0.025] OA -0.026 [-0.046 -0.009] onset F1 -0.008 [-0.012 -0.003]
+
+guitar accompanied: 30 recordings, 6 groups
+  highest note                   RPA 0.591 RCA 0.621 OA 0.474 shift nan onset F1 0.513
+  pYIN                           RPA 0.195 RCA 0.437 OA 0.228 shift nan onset F1 nan
+  released                       RPA 0.850 RCA 0.888 OA 0.741 shift 0.878 onset F1 0.756
+  released +vote                 RPA 0.874 RCA 0.885 OA 0.760 shift 0.874 onset F1 0.780
+  released +vote+completion      RPA 0.877 RCA 0.885 OA 0.754 shift 0.877 onset F1 0.782
+  ORCHSET                        RPA 0.888 RCA 0.897 OA 0.768 shift 0.888 onset F1 0.805
+  ORCHSET +vote                  RPA 0.892 RCA 0.896 OA 0.768 shift 0.892 onset F1 0.799
+  ORCHSET +vote+completion       RPA 0.892 RCA 0.896 OA 0.762 shift 0.892 onset F1 0.797
+  all                            RPA 0.889 RCA 0.890 OA 0.854 shift 0.889 onset F1 0.892
+  all +vote                      RPA 0.895 RCA 0.896 OA 0.841 shift 0.895 onset F1 0.884
+  all +vote+completion           RPA 0.895 RCA 0.897 OA 0.832 shift 0.895 onset F1 0.881
+  released+ORCHSET               RPA 0.879 RCA 0.894 OA 0.760 shift 0.879 onset F1 0.789
+  released+ORCHSET +vote         RPA 0.886 RCA 0.893 OA 0.766 shift 0.886 onset F1 0.790
+  released+ORCHSET +vote+completion RPA 0.886 RCA 0.893 OA 0.761 shift 0.886 onset F1 0.789
+  released+all                   RPA 0.900 RCA 0.907 OA 0.830 shift 0.900 onset F1 0.860
+  released+all +vote             RPA 0.891 RCA 0.896 OA 0.800 shift 0.891 onset F1 0.839
+  released+all +vote+completion  RPA 0.888 RCA 0.896 OA 0.789 shift 0.888 onset F1 0.836
+  all three                      RPA 0.894 RCA 0.900 OA 0.804 shift 0.894 onset F1 0.828
+  all three +vote                RPA 0.891 RCA 0.896 OA 0.788 shift 0.891 onset F1 0.816
+  all three +vote+completion     RPA 0.888 RCA 0.896 OA 0.779 shift 0.888 onset F1 0.814
+  all - released: RPA +0.039 [-0.011  0.115] OA +0.112 [0.072 0.175] onset F1 +0.137 [0.074 0.203]
+  all - highest note: RPA +0.297 [0.22  0.365] OA +0.380 [0.328 0.434] onset F1 +0.379 [0.313 0.446]
+  all - ORCHSET: RPA +0.000 [-0.026  0.025] OA +0.086 [0.073 0.102] onset F1 +0.088 [0.056 0.116]
+  all - released+all: RPA -0.012 [-0.025  0.002] OA +0.024 [0.013 0.034] onset F1 +0.032 [0.018 0.043]
+  all +vote - released: RPA +0.045 [0.005 0.112] OA +0.100 [0.062 0.159] onset F1 +0.129 [0.071 0.19 ]
+  all +vote - highest note: RPA +0.304 [0.226 0.371] OA +0.367 [0.313 0.426] onset F1 +0.371 [0.304 0.439]
+  all +vote - ORCHSET +vote: RPA +0.003 [-0.016  0.016] OA +0.073 [0.059 0.089] onset F1 +0.085 [0.054 0.116]
+  all +vote - released+all +vote: RPA +0.004 [-0.007  0.013] OA +0.041 [0.031 0.052] onset F1 +0.045 [0.03  0.059]
+  all +vote - all: RPA +0.006 [-0.004  0.017] OA -0.013 [-0.018 -0.007] onset F1 -0.008 [-0.015 -0.   ]
+  all +vote+completion - released: RPA +0.046 [0.006 0.112] OA +0.090 [0.052 0.151] onset F1 +0.125 [0.068 0.186]
+  all +vote+completion - highest note: RPA +0.304 [0.227 0.372] OA +0.358 [0.303 0.415] onset F1 +0.368 [0.301 0.434]
+  all +vote+completion - ORCHSET +vote+completion: RPA +0.004 [-0.014  0.017] OA +0.069 [0.057 0.086] onset F1 +0.083 [0.053 0.113]
+  all +vote+completion - released+all +vote+completion: RPA +0.007 [0.001 0.014] OA +0.043 [0.034 0.053] onset F1 +0.044 [0.03  0.057]
+  all +vote+completion - all: RPA +0.007 [-0.005  0.018] OA -0.022 [-0.026 -0.019] onset F1 -0.012 [-0.018 -0.004]
+
+violin: 35 recordings, 3 groups
+  highest note                   RPA 0.796 RCA 0.804 OA 0.775 shift nan onset F1 0.688
+  pYIN                           RPA 0.465 RCA 0.532 OA 0.455 shift nan onset F1 nan
+  released                       RPA 0.764 RCA 0.775 OA 0.743 shift 0.764 onset F1 0.628
+  released +vote                 RPA 0.770 RCA 0.777 OA 0.749 shift 0.770 onset F1 0.630
+  released +vote+completion      RPA 0.770 RCA 0.777 OA 0.749 shift 0.770 onset F1 0.630
+  ORCHSET                        RPA 0.759 RCA 0.765 OA 0.736 shift 0.759 onset F1 0.616
+  ORCHSET +vote                  RPA 0.765 RCA 0.771 OA 0.742 shift 0.765 onset F1 0.625
+  ORCHSET +vote+completion       RPA 0.765 RCA 0.771 OA 0.742 shift 0.765 onset F1 0.625
+  all                            RPA 0.792 RCA 0.799 OA 0.769 shift 0.792 onset F1 0.679
+  all +vote                      RPA 0.795 RCA 0.801 OA 0.772 shift 0.795 onset F1 0.682
+  all +vote+completion           RPA 0.795 RCA 0.801 OA 0.772 shift 0.795 onset F1 0.682
+  released+ORCHSET               RPA 0.768 RCA 0.775 OA 0.746 shift 0.768 onset F1 0.632
+  released+ORCHSET +vote         RPA 0.769 RCA 0.776 OA 0.748 shift 0.769 onset F1 0.628
+  released+ORCHSET +vote+completion RPA 0.769 RCA 0.776 OA 0.748 shift 0.769 onset F1 0.628
+  released+all                   RPA 0.788 RCA 0.794 OA 0.766 shift 0.788 onset F1 0.666
+  released+all +vote             RPA 0.787 RCA 0.794 OA 0.765 shift 0.787 onset F1 0.663
+  released+all +vote+completion  RPA 0.787 RCA 0.794 OA 0.765 shift 0.787 onset F1 0.663
+  all three                      RPA 0.779 RCA 0.786 OA 0.757 shift 0.779 onset F1 0.656
+  all three +vote                RPA 0.781 RCA 0.787 OA 0.759 shift 0.781 onset F1 0.655
+  all three +vote+completion     RPA 0.781 RCA 0.787 OA 0.759 shift 0.781 onset F1 0.655
+  all - released: RPA +0.028 [0.025 0.036] OA +0.026 [0.024 0.035] onset F1 +0.051 [0.033 0.079]
+  all - highest note: RPA -0.005 [-0.027  0.019] OA -0.005 [-0.026  0.017] onset F1 -0.009 [-0.075  0.065]
+  all - ORCHSET: RPA +0.033 [0.019 0.044] OA +0.033 [0.023 0.043] onset F1 +0.063 [0.045 0.082]
+  all - released+all: RPA +0.004 [0.    0.012] OA +0.004 [-0.     0.011] onset F1 +0.013 [0.006 0.021]
+  all +vote - released: RPA +0.031 [0.027 0.036] OA +0.030 [0.025 0.035] onset F1 +0.054 [0.041 0.084]
+  all +vote - highest note: RPA -0.002 [-0.02   0.019] OA -0.002 [-0.02   0.018] onset F1 -0.006 [-0.066  0.06 ]
+  all +vote - ORCHSET +vote: RPA +0.030 [0.014 0.042] OA +0.031 [0.019 0.04 ] onset F1 +0.057 [0.031 0.083]
+  all +vote - released+all +vote: RPA +0.008 [0.004 0.016] OA +0.008 [0.004 0.015] onset F1 +0.019 [0.014 0.036]
+  all +vote - all: RPA +0.003 [0.    0.007] OA +0.003 [0.    0.006] onset F1 +0.003 [-0.005  0.008]
+  all +vote+completion - released: RPA +0.031 [0.027 0.036] OA +0.029 [0.025 0.035] onset F1 +0.054 [0.041 0.084]
+  all +vote+completion - highest note: RPA -0.002 [-0.02   0.019] OA -0.002 [-0.02   0.018] onset F1 -0.006 [-0.066  0.06 ]
+  all +vote+completion - ORCHSET +vote+completion: RPA +0.030 [0.014 0.042] OA +0.031 [0.019 0.041] onset F1 +0.057 [0.031 0.084]
+  all +vote+completion - released+all +vote+completion: RPA +0.008 [0.004 0.016] OA +0.008 [0.004 0.016] onset F1 +0.019 [0.014 0.037]
+  all +vote+completion - all: RPA +0.003 [0.    0.007] OA +0.003 [0.    0.006] onset F1 +0.003 [-0.005  0.008]
+
+cello: 48 recordings, 2 groups
+  highest note                   RPA 0.804 RCA 0.814 OA 0.806 shift nan onset F1 0.651
+  pYIN                           RPA 0.495 RCA 0.555 OA 0.491 shift nan onset F1 nan
+  released                       RPA 0.709 RCA 0.814 OA 0.712 shift 0.713 onset F1 0.560
+  released +vote                 RPA 0.799 RCA 0.815 OA 0.801 shift 0.799 onset F1 0.620
+  released +vote+completion      RPA 0.799 RCA 0.815 OA 0.801 shift 0.799 onset F1 0.620
+  ORCHSET                        RPA 0.780 RCA 0.816 OA 0.782 shift 0.780 onset F1 0.613
+  ORCHSET +vote                  RPA 0.807 RCA 0.819 OA 0.808 shift 0.807 onset F1 0.637
+  ORCHSET +vote+completion       RPA 0.807 RCA 0.819 OA 0.808 shift 0.807 onset F1 0.637
+  all                            RPA 0.834 RCA 0.849 OA 0.835 shift 0.834 onset F1 0.693
+  all +vote                      RPA 0.843 RCA 0.850 OA 0.844 shift 0.843 onset F1 0.696
+  all +vote+completion           RPA 0.842 RCA 0.850 OA 0.843 shift 0.842 onset F1 0.695
+  released+ORCHSET               RPA 0.768 RCA 0.821 OA 0.771 shift 0.768 onset F1 0.615
+  released+ORCHSET +vote         RPA 0.804 RCA 0.818 OA 0.806 shift 0.804 onset F1 0.638
+  released+ORCHSET +vote+completion RPA 0.804 RCA 0.818 OA 0.806 shift 0.804 onset F1 0.638
+  released+all                   RPA 0.806 RCA 0.840 OA 0.808 shift 0.806 onset F1 0.662
+  released+all +vote             RPA 0.828 RCA 0.838 OA 0.830 shift 0.828 onset F1 0.676
+  released+all +vote+completion  RPA 0.828 RCA 0.838 OA 0.830 shift 0.828 onset F1 0.676
+  all three                      RPA 0.798 RCA 0.834 OA 0.800 shift 0.798 onset F1 0.650
+  all three +vote                RPA 0.823 RCA 0.833 OA 0.824 shift 0.823 onset F1 0.665
+  all three +vote+completion     RPA 0.823 RCA 0.833 OA 0.824 shift 0.823 onset F1 0.665
+  all - released: RPA +0.125 [0.105 0.146] OA +0.123 [0.103 0.143] onset F1 +0.133 [0.115 0.151]
+  all - highest note: RPA +0.030 [0.002 0.057] OA +0.029 [0.002 0.056] onset F1 +0.042 [0.005 0.079]
+  all - ORCHSET: RPA +0.055 [0.052 0.057] OA +0.054 [0.051 0.056] onset F1 +0.080 [0.074 0.086]
+  all - released+all: RPA +0.028 [0.025 0.031] OA +0.028 [0.025 0.03 ] onset F1 +0.031 [0.024 0.037]
+  all +vote - released: RPA +0.134 [0.121 0.146] OA +0.131 [0.12  0.143] onset F1 +0.136 [0.131 0.141]
+  all +vote - highest note: RPA +0.038 [0.019 0.058] OA +0.038 [0.019 0.056] onset F1 +0.045 [0.02 0.07]
+  all +vote - ORCHSET +vote: RPA +0.036 [0.031 0.041] OA +0.035 [0.03 0.04] onset F1 +0.058 [0.045 0.072]
+  all +vote - released+all +vote: RPA +0.014 [0.01  0.018] OA +0.014 [0.01  0.017] onset F1 +0.020 [0.014 0.026]
+  all +vote - all: RPA +0.008 [0.    0.017] OA +0.008 [0.    0.016] onset F1 +0.003 [-0.01   0.016]
+  all +vote+completion - released: RPA +0.133 [0.12  0.146] OA +0.131 [0.118 0.143] onset F1 +0.136 [0.131 0.141]
+  all +vote+completion - highest note: RPA +0.038 [0.018 0.058] OA +0.037 [0.018 0.056] onset F1 +0.045 [0.02 0.07]
+  all +vote+completion - ORCHSET +vote+completion: RPA +0.035 [0.031 0.04 ] OA +0.034 [0.03  0.039] onset F1 +0.058 [0.045 0.072]
+  all +vote+completion - released+all +vote+completion: RPA +0.014 [0.01  0.017] OA +0.013 [0.01  0.016] onset F1 +0.019 [0.014 0.025]
+  all +vote+completion - all: RPA +0.008 [0.    0.015] OA +0.008 [0.    0.015] onset F1 +0.003 [-0.01   0.015]
+
+flute: 42 recordings, 4 groups
+  highest note                   RPA 0.774 RCA 0.805 OA 0.739 shift nan onset F1 0.617
+  pYIN                           RPA 0.716 RCA 0.759 OA 0.673 shift nan onset F1 nan
+  released                       RPA 0.745 RCA 0.834 OA 0.760 shift 0.745 onset F1 0.668
+  released +vote                 RPA 0.825 RCA 0.850 OA 0.814 shift 0.825 onset F1 0.704
+  released +vote+completion      RPA 0.830 RCA 0.855 OA 0.802 shift 0.830 onset F1 0.705
+  ORCHSET                        RPA 0.843 RCA 0.869 OA 0.805 shift 0.843 onset F1 0.804
+  ORCHSET +vote                  RPA 0.865 RCA 0.876 OA 0.817 shift 0.865 onset F1 0.801
+  ORCHSET +vote+completion       RPA 0.864 RCA 0.877 OA 0.815 shift 0.864 onset F1 0.800
+  all                            RPA 0.870 RCA 0.886 OA 0.865 shift 0.870 onset F1 0.868
+  all +vote                      RPA 0.878 RCA 0.889 OA 0.862 shift 0.878 onset F1 0.860
+  all +vote+completion           RPA 0.877 RCA 0.890 OA 0.844 shift 0.877 onset F1 0.858
+  released+ORCHSET               RPA 0.826 RCA 0.864 OA 0.812 shift 0.826 onset F1 0.773
+  released+ORCHSET +vote         RPA 0.857 RCA 0.871 OA 0.819 shift 0.857 onset F1 0.771
+  released+ORCHSET +vote+completion RPA 0.858 RCA 0.873 OA 0.818 shift 0.858 onset F1 0.770
+  released+all                   RPA 0.863 RCA 0.880 OA 0.862 shift 0.863 onset F1 0.865
+  released+all +vote             RPA 0.871 RCA 0.885 OA 0.855 shift 0.871 onset F1 0.840
+  released+all +vote+completion  RPA 0.869 RCA 0.886 OA 0.838 shift 0.869 onset F1 0.837
+  all three                      RPA 0.854 RCA 0.878 OA 0.846 shift 0.854 onset F1 0.856
+  all three +vote                RPA 0.872 RCA 0.885 OA 0.837 shift 0.872 onset F1 0.836
+  all three +vote+completion     RPA 0.869 RCA 0.885 OA 0.832 shift 0.869 onset F1 0.833
+  all - released: RPA +0.125 [0.063 0.279] OA +0.105 [0.059 0.232] onset F1 +0.200 [0.09 0.36]
+  all - highest note: RPA +0.097 [0.029 0.118] OA +0.127 [0.085 0.148] onset F1 +0.250 [0.185 0.361]
+  all - ORCHSET: RPA +0.027 [0.003 0.112] OA +0.060 [0.022 0.139] onset F1 +0.064 [0.031 0.146]
+  all - released+all: RPA +0.008 [0.003 0.027] OA +0.003 [-0.002  0.017] onset F1 +0.003 [-0.005  0.017]
+  all +vote - released: RPA +0.133 [0.063 0.283] OA +0.102 [0.054 0.222] onset F1 +0.192 [0.091 0.33 ]
+  all +vote - highest note: RPA +0.104 [0.064 0.119] OA +0.124 [0.099 0.136] onset F1 +0.242 [0.177 0.349]
+  all +vote - ORCHSET +vote: RPA +0.013 [0.001 0.052] OA +0.045 [0.017 0.083] onset F1 +0.059 [0.034 0.123]
+  all +vote - released+all +vote: RPA +0.007 [0.004 0.016] OA +0.007 [0.005 0.01 ] onset F1 +0.019 [0.006 0.047]
+  all +vote - all: RPA +0.008 [-0.001  0.036] OA -0.003 [-0.014  0.014] onset F1 -0.008 [-0.035  0.013]
+  all +vote+completion - released: RPA +0.132 [0.062 0.276] OA +0.084 [0.045 0.196] onset F1 +0.190 [0.09  0.329]
+  all +vote+completion - highest note: RPA +0.104 [0.065 0.118] OA +0.106 [0.076 0.119] onset F1 +0.240 [0.174 0.348]
+  all +vote+completion - ORCHSET +vote+completion: RPA +0.013 [0.001 0.052] OA +0.029 [0.012 0.064] onset F1 +0.057 [0.033 0.12 ]
+  all +vote+completion - released+all +vote+completion: RPA +0.008 [0.004 0.022] OA +0.006 [0.003 0.013] onset F1 +0.021 [0.006 0.051]
+  all +vote+completion - all: RPA +0.007 [-0.002  0.036] OA -0.021 [-0.054 -0.007] onset F1 -0.010 [-0.04   0.013]
+
+piano: 48 recordings, 48 groups
+  highest note                   RPA 0.664 RCA 0.716 OA 0.471 shift nan onset F1 0.627
+  pYIN                           RPA 0.092 RCA 0.360 OA 0.132 shift nan onset F1 nan
+  released                       RPA 0.880 RCA 0.892 OA 0.659 shift 0.880 onset F1 0.832
+  released +vote                 RPA 0.873 RCA 0.885 OA 0.653 shift 0.873 onset F1 0.826
+  released +vote+completion      RPA 0.871 RCA 0.885 OA 0.647 shift 0.871 onset F1 0.824
+  ORCHSET                        RPA 0.887 RCA 0.896 OA 0.666 shift 0.887 onset F1 0.846
+  ORCHSET +vote                  RPA 0.883 RCA 0.892 OA 0.664 shift 0.883 onset F1 0.841
+  ORCHSET +vote+completion       RPA 0.882 RCA 0.892 OA 0.659 shift 0.882 onset F1 0.839
+  all                            RPA 0.869 RCA 0.870 OA 0.830 shift 0.869 onset F1 0.931
+  all +vote                      RPA 0.877 RCA 0.879 OA 0.805 shift 0.877 onset F1 0.927
+  all +vote+completion           RPA 0.880 RCA 0.883 OA 0.780 shift 0.880 onset F1 0.916
+  released+ORCHSET               RPA 0.884 RCA 0.894 OA 0.663 shift 0.884 onset F1 0.842
+  released+ORCHSET +vote         RPA 0.876 RCA 0.887 OA 0.660 shift 0.876 onset F1 0.830
+  released+ORCHSET +vote+completion RPA 0.874 RCA 0.887 OA 0.654 shift 0.874 onset F1 0.828
+  released+all                   RPA 0.907 RCA 0.911 OA 0.749 shift 0.907 onset F1 0.904
+  released+all +vote             RPA 0.883 RCA 0.889 OA 0.700 shift 0.883 onset F1 0.873
+  released+all +vote+completion  RPA 0.882 RCA 0.890 OA 0.690 shift 0.882 onset F1 0.867
+  all three                      RPA 0.898 RCA 0.904 OA 0.697 shift 0.898 onset F1 0.874
+  all three +vote                RPA 0.884 RCA 0.891 OA 0.688 shift 0.884 onset F1 0.859
+  all three +vote+completion     RPA 0.883 RCA 0.891 OA 0.681 shift 0.883 onset F1 0.856
+  all - released: RPA -0.011 [-0.031  0.009] OA +0.171 [0.14  0.201] onset F1 +0.099 [0.067 0.14 ]
+  all - highest note: RPA +0.205 [0.167 0.25 ] OA +0.359 [0.325 0.395] onset F1 +0.304 [0.265 0.347]
+  all - ORCHSET: RPA -0.018 [-0.038  0.004] OA +0.165 [0.133 0.195] onset F1 +0.086 [0.062 0.112]
+  all - released+all: RPA -0.038 [-0.049 -0.027] OA +0.081 [0.06  0.101] onset F1 +0.028 [0.018 0.039]
+  all +vote - released: RPA -0.003 [-0.02   0.017] OA +0.145 [0.118 0.171] onset F1 +0.095 [0.063 0.136]
+  all +vote - highest note: RPA +0.214 [0.179 0.256] OA +0.334 [0.303 0.366] onset F1 +0.300 [0.262 0.343]
+  all +vote - ORCHSET +vote: RPA -0.005 [-0.022  0.013] OA +0.141 [0.114 0.167] onset F1 +0.086 [0.062 0.115]
+  all +vote - released+all +vote: RPA -0.005 [-0.015  0.006] OA +0.104 [0.083 0.125] onset F1 +0.054 [0.038 0.072]
+  all +vote - all: RPA +0.008 [-0.     0.017] OA -0.025 [-0.034 -0.017] onset F1 -0.004 [-0.009  0.   ]
+  all +vote+completion - released: RPA +0.000 [-0.018  0.02 ] OA +0.120 [0.096 0.144] onset F1 +0.084 [0.053 0.125]
+  all +vote+completion - highest note: RPA +0.217 [0.182 0.258] OA +0.309 [0.279 0.34 ] onset F1 +0.289 [0.251 0.331]
+  all +vote+completion - ORCHSET +vote+completion: RPA -0.002 [-0.019  0.017] OA +0.121 [0.098 0.143] onset F1 +0.077 [0.053 0.104]
+  all +vote+completion - released+all +vote+completion: RPA -0.001 [-0.013  0.011] OA +0.090 [0.071 0.108] onset F1 +0.049 [0.034 0.066]
+  all +vote+completion - all: RPA +0.011 [0.002 0.021] OA -0.050 [-0.062 -0.038] onset F1 -0.015 [-0.022 -0.009]

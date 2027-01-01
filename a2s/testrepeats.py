@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 import numpy as np, mir_eval
-from a2s.feats import Extractor, load_waveform, SR
+from a2s.feats import Extractor, HEAD, load_waveform, SR
 from a2s.fuse import fuse
 from a2s.model import probs, DEC
 from sheetsage2_refined.melody import line_notes
@@ -12,7 +12,7 @@ from a2s.notate import clean
 from a2s.complete import octaves, repeats
 from a2s.testvoices import SET
 from sheetsage2_refined.heads import load_head
-D = Path("data/e2e"); ex = Extractor(); h = load_head(Path("models/B_all.safetensors"))
+D = Path("data/e2e"); ex = Extractor(); h = load_head(HEAD)
 
 
 def prf(q, e):

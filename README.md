@@ -63,11 +63,22 @@ export PYTHONPATH=.
 
 Tell it which instruments are playing whenever you can: it makes a big difference (see below). `--meter 5` sets the beats per bar if you know them.
 
+## Teach it your instrument
+
+If it mishears an instrument or a style you care about, train it on your own recordings. Put in one folder the audio files and, with the same names, the melody of each as a MIDI file (or a JSON list of `[start, end, midi pitch]` in seconds), then:
+
+```bash
+.venv/bin/python -m a2s.finetune oboe my_recordings/
+.venv/bin/python -m a2s.score song.mp3 --out out/song --tuned models/oboe.safetensors
+```
+
+It runs on your Mac. Only a small part of the network is trained, starting from the one the app uses. One recording in five is kept aside, and at the end you see how the model did on those before and after: if it did not improve, don't use it. The MIDI must be in time with the audio, to within a few hundredths of a second.
+
 ## How it works
 
 ```mermaid
 flowchart TD
-    A[Recording] --> B["Melody<br/>three adapted SheetSage2 models,<br/>each hears seven transpositions"]
+    A[Recording] --> B["Melody<br/>SheetSage2 adapted to orchestra and instruments,<br/>hears seven transpositions"]
     A --> K["Beats and barlines<br/>SheetSage2 beat head"]
     A --> C["Every note<br/>MuScriptor"]
     C --> D["Ghost bass filter<br/>drops low notes with no energy of their own"]
@@ -86,18 +97,27 @@ Neural networks listen for the melody, the beats and all the other notes. The st
 
 ## How good is it?
 
-**Melody**, on the 64 symphonic excerpts of [ORCHSET](https://zenodo.org/records/1289786). Share of melody frames with the right pitch. Whole compositions are held out: no model is tested on a piece it was trained on.
+**Melody of an orchestra**, on the 64 symphonic excerpts of [ORCHSET](https://zenodo.org/records/1289786). Share of melody frames with the right pitch. Whole compositions are held out: no model is tested on a piece it was trained on.
 
-| Model | Right pitch | Right note, any octave | Change in pitch (95% CI) |
-|---|---|---|---|
-| highest note heard by MuScriptor | 61.5% | 78.9% | |
-| SheetSage2-Refined melody head, as released | 71.3% | 89.8% | |
-| head retrained on synthetic orchestra only | 68.4% | 80.0% | −2.9 points [−9.0, +2.6] |
-| head retrained on ORCHSET | 76.6% | 90.4% | +5.3 points [−2.9, +12.6] |
-| encoder adapted too (LoRA) | 79.5% | 90.3% | +8.2 points [−0.2, +15.7] |
-| **all three averaged over seven transpositions, with MuScriptor's vote** (used by the app) | **80.5%** | **91.7%** | **+9.3 points [+0.2, +17.8]** |
+| Model | Right pitch | Right note, any octave |
+|---|---|---|
+| highest note heard by MuScriptor | 61.5% | 78.9% |
+| SheetSage2-Refined melody head, as released | 71.3% | 89.8% |
+| encoder and head adapted to ORCHSET | 79.5% | 90.3% |
+| **this system** | **80.8%** | **91.1%** |
 
-What is left is mostly the octave. The released weights are trained on all 64 excerpts, so their own score cannot be measured on them: 80.5% is the cross-validated estimate for the recipe.
+The gain over the released head is 9.5 points, with a 95% interval from 0.4 to 18.2. What is left is mostly the octave.
+
+**Melody of one instrument**, on players, works and songs held out of training. F1 of the notes: right pitch, and a start within 50 ms.
+
+| | Guitar | Guitar with accompaniment | Violin | Cello | Flute | Piano |
+|---|---|---|---|---|---|---|
+| recordings | 30 | 30 | 35 | 48 | 42 | 48 |
+| highest note heard by MuScriptor | 83% | 51% | **69%** | 65% | 62% | 63% |
+| SheetSage2-Refined, as released | 74% | 76% | 63% | 56% | 67% | 83% |
+| **this system** | **91%** | **89%** | 68% | **69%** | **87%** | **93%** |
+
+On solo violin, simply taking the highest note works as well. The piano recordings are rendered with synthetic sounds; the others are real. The weights you download are trained on all of this music, so their own score on it cannot be measured: these are cross-validated estimates for the recipe.
 
 **Cello part**, on seven quartet movements by Haydn, Mozart and Beethoven kept aside from tuning. Time-weighted F1 against the real cello part, given the true melody:
 
@@ -107,6 +127,8 @@ What is left is mostly the octave. The released weights are trained on all 64 ex
 | audio, instruments not named, no filter | 0.61 | 0.51 |
 | audio, generic orchestra list + filter | 0.78 | 0.76 |
 | audio, strings named + filter | 0.83 | 0.83 |
+
+**Real recordings are harder.** On 56 recordings of string quartets from MusicNet (21 works, 45 seconds each) the cello part scores 0.62 with the strings named and 0.58 without, with everything taken from the audio. Expect to correct it by ear.
 
 On a good transcription the simple rule is as good for the cello; the search is still needed for the two inner voices.
 
@@ -120,7 +142,7 @@ On a good transcription the simple rule is as good for the cello; the search is 
 
 On the seven quartet movements, which keep a strict tempo, right note lengths go from 80% with the notes alone to 97%.
 
-That audio is rendered from the scores with synthetic strings. Real quartet recordings have not been measured. Raw numbers are in [`results/`](results).
+The folk songs and these seven movements are rendered with synthetic sounds. Raw numbers are in [`results/`](results).
 
 ## Known limits
 
@@ -132,12 +154,15 @@ That audio is rendered from the scores with synthetic strings. Real quartet reco
 
 ## Repeat the experiments
 
-`bash setup.sh --orchset` downloads ORCHSET. Training is in `a2s/train.py` (melody head) and `a2s/lora.py` (encoder, made for a cloud GPU; about ten minutes per fold on a T4). The queue is in `scripts/exps.sh`. Then:
+`bash setup.sh --orchset` downloads ORCHSET. Training is in `a2s/train.py` (melody head), `a2s/lora.py` (encoder, ORCHSET only) and `a2s/lora_inst.py` (encoder, all the instruments: the released weights). The last two are made for a cloud GPU. The queue is in `scripts/exps.sh`. Then:
 
 ```bash
 export PYTHONPATH=.
 .venv/bin/python -m a2s.paper_melody          # melody head, baselines
 .venv/bin/python -m a2s.ensemble              # adapted encoder, averaging, vote
+.venv/bin/python -m a2s.paper_inst DIR           # each instrument; DIR is the output of a2s/lora_inst.py
+.venv/bin/python -m a2s.paper_tune DIR           # how much music a2s.finetune needs
+.venv/bin/python -m a2s.testreal DIR             # real quartets from MusicNet
 .venv/bin/python -m a2s.paper_cello notes     # cello part from the exact notes; "audio" from recordings
 .venv/bin/python -m a2s.testbeats render      # rhythm on folk songs; then "track", then "score"
 ```
@@ -150,6 +175,7 @@ export PYTHONPATH=.
 - [ORCHSET](https://zenodo.org/records/1289786) by Bosch, Marxer and Gómez: melody annotations, CC BY-NC-SA 4.0.
 - [MuScriptor](https://github.com/muscriptor/muscriptor) by Kyutai and Mirelo: polyphonic transcription, code MIT, weights CC BY-NC 4.0.
 - Verovio, MuseScore and music21 for notation.
-- `models/B_all.safetensors` and `models/lora.safetensors` derive from the first two: **CC BY-NC-SA 4.0, non-commercial use only** (see [`models/LICENSE`](models/LICENSE)).
+- [GuitarSet](https://zenodo.org/records/3371780) by Xi, Bittner, Pauwels, Ye and Bello, CC BY 4.0. [MusicNet](https://zenodo.org/records/5120004) by Thickstun, Harchaoui and Kakade, CC BY 4.0. [Traditional Flute Dataset](https://www.kaggle.com/datasets/jbraga/traditional-flute-dataset) by Braga Brum, CC BY-NC-SA 4.0. [POP909](https://github.com/music-x-lab/POP909-Dataset) by Wang et al., MIT.
+- `models/lora.safetensors` is trained on ORCHSET and on these four, starting from SheetSage2-Refined: **CC BY-NC-SA 4.0, non-commercial use only** (see [`models/LICENSE`](models/LICENSE)).
 
 Only use recordings you have the right to use. A transcription of a protected piece is still protected.

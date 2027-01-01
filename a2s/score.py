@@ -213,18 +213,22 @@ def muscriptor():
     return shutil.which("muscriptor") or next((str(p) for p in [Path.home() / ".local/bin/muscriptor"] if p.exists()), None)
 
 
-def transcribe(audio, out, title=None, composer="", ensemble=False, meter=None, instruments=ORCHESTRA, melody_only=False, poly_json=None, poly_melody=None, keep=None, feat=None, head=None, vote=1.0, inst="cello", step=lambda i: None):
+ALONE = ("acoustic_guitar", "flute", "acoustic_piano")  # one of these playing alone: the melody model does better without the vote of MuScriptor (results/instruments.txt)
+
+
+def transcribe(audio, out, title=None, composer="", ensemble=False, meter=None, instruments=ORCHESTRA, melody_only=False, poly_json=None, poly_melody=None, keep=None, feat=None, head=None, vote=1.0, inst="cello", tuned=None, step=lambda i: None):
     """recording -> files in `out`. Returns the summary, also saved as <name>.json"""
     audio, o = Path(audio), Path(out); o.mkdir(parents=True, exist_ok=True); st = audio.stem; T = title or st; step(0)
     from a2s.model import probs, DEC
+    from a2s.feats import HEAD
     from sheetsage2_refined.melody import line_notes
     B = None
-    if feat: pr = probs(load_head(Path(head or "models/B_all.safetensors")), np.load(feat))
+    if feat: pr = probs(load_head(Path(head or HEAD)), np.load(feat))
     else:
         from a2s.feats import load_waveform, SR
         from a2s.listen import listen
         from a2s.beats import track
-        w = load_waveform(audio, SR); pr = listen(w, [head] if head else None, lora=not head); B = track(w)
+        w = load_waveform(audio, SR); pr = listen(w, [head] if head else (), lora=not head, tuned=tuned); B = track(w)
     end = len(pr["melody_pitch"]) / 25; P = None; step(1)
     if ensemble or not melody_only:
         from a2s.voices import poly
@@ -237,7 +241,7 @@ def transcribe(audio, out, title=None, composer="", ensemble=False, meter=None, 
             if r.returncode: raise RuntimeError("MuScriptor could not read this recording: " + (r.stderr.strip().splitlines() or ["no details"])[-1][:200])
         P = clean_poly(poly(pj), str(audio))
     step(2)
-    if melody_only: ns = clean(line_notes(pr, **DEC))
+    if melody_only or instruments in ALONE: ns = clean(line_notes(pr, **DEC))
     else:
         from a2s.fuse import fuse
         from a2s.complete import octaves, fill, repeats
@@ -260,5 +264,5 @@ if __name__ == "__main__":
     a.add_argument("audio"); a.add_argument("--out", required=True, help="folder for the results"); a.add_argument("--title", "--titolo"); a.add_argument("--composer", "--autore", default="")
     a.add_argument("--for", "--per", dest="inst", default="cello", choices=list(ALL), help="instrument that will play the part"); a.add_argument("--ensemble", nargs="?", const="quartet", choices=["quartet", "quartetto"]); a.add_argument("--meter", "--misura", type=int, choices=(3, 4, 5, 6), help="beats per bar, if you know it")
     a.add_argument("--instruments", "--strumenti", default=ORCHESTRA, help="instruments in the recording (names from `muscriptor list-instruments`); naming them helps a lot")
-    a.add_argument("--melody-only", "--semplice", action="store_true", help="melody model alone, without MuScriptor"); a.add_argument("--poly", help="MuScriptor notes already computed (JSON)"); a.add_argument("--poly-melody", "--poly-melodia"); a.add_argument("--keep", "--fisso", nargs=3, metavar=("JSON", "FROM", "TO"), help="keep this stretch of an earlier result"); a.add_argument("--feat"); a.add_argument("--head", help="use this melody head alone, once (default: all the models, averaged)"); a.add_argument("--vote", "--voto", type=float, default=1); a = a.parse_args()
-    r = transcribe(a.audio, a.out, a.title, a.composer, bool(a.ensemble), a.meter, a.instruments, a.melody_only, a.poly, a.poly_melody, a.keep, a.feat, a.head, a.vote, a.inst, lambda i: print(STEPS[i], flush=True)); print(json.dumps(r["info"], ensure_ascii=False))
+    a.add_argument("--melody-only", "--semplice", action="store_true", help="melody model alone, without MuScriptor"); a.add_argument("--poly", help="MuScriptor notes already computed (JSON)"); a.add_argument("--poly-melody", "--poly-melodia"); a.add_argument("--keep", "--fisso", nargs=3, metavar=("JSON", "FROM", "TO"), help="keep this stretch of an earlier result"); a.add_argument("--feat"); a.add_argument("--head", help="use this melody head alone, once (default: all the models, averaged)"); a.add_argument("--tuned", help="a model made with a2s.finetune, averaged with the others"); a.add_argument("--vote", "--voto", type=float, default=1); a = a.parse_args()
+    r = transcribe(a.audio, a.out, a.title, a.composer, bool(a.ensemble), a.meter, a.instruments, a.melody_only, a.poly, a.poly_melody, a.keep, a.feat, a.head, a.vote, a.inst, a.tuned, lambda i: print(STEPS[i], flush=True)); print(json.dumps(r["info"], ensure_ascii=False))
