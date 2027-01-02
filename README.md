@@ -1,10 +1,10 @@
 # Audio2Score
 
-Drop in a recording and get a part you can read, hear and download: for cello, violin, flute, guitar or piano.
+Drop in a recording and get the part you play, ready to read, hear and download: piano, guitar, violin, flute, cello or string quartet.
 
-![Solo cello score of Ode to Joy, with the note being played highlighted on the page and on the cello strings](docs/img/solo.png)
+![Start screen: a button to choose a recording and the list of instruments: cello, violin, flute, guitar, piano, string quartet](docs/img/start.png)
 
-- **Cello** (default), **violin**, **flute**, **guitar**: the main melody of the piece, in the instrument's range and clef.
+- **Violin**, **flute**, **guitar**, **cello**: the main melody of the piece, in the instrument's range and clef.
 - **Piano**: the melody in the right hand; in the left, the bass and chords that were heard under it, within the reach of one hand.
 - **String quartet**: the melody goes to the violins and the cello plays its own part.
 
@@ -14,9 +14,9 @@ Every note comes from the recording, sometimes moved by an octave to fit the ins
 
 It runs on your own computer: recordings are never uploaded anywhere.
 
-| Drop in a song | Watch it work |
+| Watch it work | Play along |
 |---|---|
-| ![Start screen: the strings of the chosen instrument, a button to choose a recording and the list of instruments](docs/img/start.png) | ![Progress screen: each string is one step](docs/img/working.png) |
+| ![Progress screen: each string is one step](docs/img/working.png) | ![Cello part of Ode to Joy, with the note being played highlighted on the page and on the strings](docs/img/solo.png) |
 
 Each string is one step of the work. Once the score is ready, the top of the page shows how to play each note while the music runs: where to stop the string, which fret, which keys. For the flute, the notes run past on a stave.
 
@@ -38,8 +38,8 @@ You need a Mac with Apple Silicon, [uv](https://docs.astral.sh/uv/) and about 6 
 
 ```bash
 brew install portaudio ffmpeg
-git clone https://github.com/emanuelediluzio/audio2score-cello
-cd audio2score-cello
+git clone https://github.com/emanuelediluzio/audio2score-parts
+cd audio2score-parts
 bash setup.sh                  # Python environment and model weights (about 2.7 GB)
 uv tool install muscriptor     # tested with 0.4.0
 uvx hf auth login              # MuScriptor's weights need a free Hugging Face account
@@ -56,8 +56,7 @@ No recording at hand? Press **Try it with Ode to Joy**.
 
 ```bash
 export PYTHONPATH=.
-.venv/bin/python -m a2s.score song.mp3 --out out/song --title "My song"                     # cello
-.venv/bin/python -m a2s.score song.mp3 --out out/song --title "My song" --for piano         # or violin, flute, guitar
+.venv/bin/python -m a2s.score song.mp3 --out out/song --title "My song" --for violin        # or flute, guitar, piano, cello (the default)
 .venv/bin/python -m a2s.score song.mp3 --out out/song --title "My song" --ensemble --instruments violin,viola,cello
 ```
 
@@ -86,7 +85,7 @@ flowchart TD
     D --> E
     E --> F["Rhythm<br/>notes placed on the beats that are heard"]
     K --> F
-    F --> G["Solo part<br/>cello, violin, flute, guitar or piano"]
+    F --> G["Solo part<br/>piano, guitar, violin, flute or cello"]
     F --> H["Four parts<br/>melody, two inner voices, bass"]
     D --> G
     D --> H
