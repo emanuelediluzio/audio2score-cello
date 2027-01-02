@@ -8,8 +8,8 @@ import numpy as np
 
 def job(a):
     import torch; torch.set_num_threads(1)
-    from a2s.evaluate import ref; from a2s.model import DEC; from a2s.paper_inst import posts, measure; from sheetsage2_refined.melody import line_notes
-    A, B, L, n, m = a; new = m["src"] in ("symph", "song", "mdb"); z = np.load
+    from a2s.evaluate import ref; from a2s.model import DEC, note_f0; from a2s.paper_melody import track; from a2s.paper_inst import posts, measure; from sheetsage2_refined.melody import line_notes
+    A, B, L, n, m = a; new = m["src"] in ("symph", "bsd", "song", "stem", "mdb"); z = np.load
     if m["src"] == "orch": t, r = ref(n); on = np.zeros(0)
     else:
         if new: lab = z(L / f"{m['src']}.npz")[n]; on = np.zeros(0)
@@ -17,7 +17,7 @@ def job(a):
         r = np.where(lab > 0, 440 * 2 ** ((lab - 69) / 12), 0.0); t = np.arange(len(r)) / 100; k = lab >= 0; t, r = t[k], r[k]
     o = {}
     for w, f in (("released", B / "base.npz"), ("before", B / "orch.npz" if new else A / f"f{m['fold']}.npz"), ("now", B / f"f{m['fold']}.npz")):
-        (p, e), off = posts(z(f), n); pr = dict(melody_pitch=p.astype(np.float32), melody_on=e, melody_offset=off, melody_vocal=e * 0); l = line_notes(pr, **DEC); o[w] = (measure(l, t, r, on) if len(l) else [0, 0, float((r == 0).mean()), 0, np.nan])
+        (p, e), off = posts(z(f), n); q = np.minimum((t * 25).astype(int), len(p) - 1); best = 440 * 2 ** ((p[:, 1:].argmax(1) + 21 - 69) / 12)[q]; pr = dict(melody_pitch=p.astype(np.float32), melody_on=e, melody_offset=off, melody_vocal=e * 0); l = line_notes(pr, **DEC); h = note_f0(l, t) if len(l) else t * 0; o[w] = track(np.where(h > 0, h, -best), t, r)[:3] + (measure(l, t, r, on)[3:] if len(l) else [0, np.nan])
     return n, o
 
 

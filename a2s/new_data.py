@@ -3,7 +3,9 @@
   python -m a2s.new_data songs  DATA                the 20 locked songs of RWC-P (whole singers, ten songs each by men and women, drawn once)
   python -m a2s.new_data build  DATA SYM OUT SRC    40 s pieces: OUT/<name>.flac (24 kHz, mono) and OUT/<SRC>.npz with the labels at 100 Hz
 
-Labels are MIDI numbers, 0 = no melody, -1 = not known (the loss skips it). SRC: symph (Beethoven 9, MCTL scores aligned by a2s.symphony), song (RWC-P), mdb (MDB-melody-synth).
+Labels are MIDI numbers, 0 = no melody, -1 = not known (the loss skips it). SRC: symph (Beethoven 9, MCTL scores aligned by a2s.symphony), song (RWC-P), mdb (MDB-melody-synth),
+bsd (Beethoven's other eight symphonies; SYM is then the model of a2s.selector): a label only where the learned choice of the melody instrument and the plain rule
+"highest but flutes" give the same note, which on symphonies the choice was not trained on is right about 87% of the time.
 """
 import csv, json, random, subprocess, sys
 from collections import defaultdict
@@ -60,7 +62,45 @@ def apart(D, z, n, c):
     return E[np.nan_to_num(near, nan=1e9).argmin(0), np.arange(len(T))]
 
 
+PARTS = {"Violin 1": "vn1", "Violin 2": "vn2", "Viola": "va", "Violoncello": "vc", "Cello": "vc", "Contrabassoon": "cb", "Contrabass": "db", "Double Bass": "db", "Piccolo": "pi", "Timpani": "ti"}
+WINDS = {"Flute": "fl", "Oboe": "oboe", "Clarinet": "cl", "Bassoon": "bn", "Horn": "hn", "Trumpet": "tp", "Trombone": "tb"}
+
+
+def staff(p):
+    p = p.strip()
+    for k, v in PARTS.items():
+        if p.startswith(k): return v
+    for k, v in WINDS.items():
+        if k in p: return v.replace("oboe", "ob") + "".join(c for c in p.split("in")[0] if c.isdigit())
+    return "xx"
+
+
+def beethoven(f, M):
+    """aligned notes of one recording -> line [(start, end, midi)] in seconds where the two choices agree, and [(start, end)] of everything that sounds"""
+    from a2s.selector import table, choose
+    from a2s.symphony import top
+    R = [r for r in csv.DictReader(open(f), delimiter=";") if r["start_sec"] and r["pitch"]]; N0 = sorted({staff(r["part"]) for r in R} - {"xx", "ti"}); N = []; q = defaultdict(list)
+    for r in R:
+        a, d = float(r["start_quarter"]), 4 * float(r["duration_quarter"]);      # onsets are in quarters, durations in whole notes
+        q[round(a * 24)].append(float(r["start_sec"]))
+        if staff(r["part"]) in N0: N.append((a, a + max(d, .05), int(float(r["pitch"])), N0.index(staff(r["part"]))))
+    end = max(n[1] for n in N); s, b, X = table(N, N0, end); P = np.full((len(N0), int(np.ceil(end)) + 1), np.nan); P[s, b] = M.predict_proba(X)[:, 1]
+    k = np.array(sorted(q)); t = np.maximum.accumulate([np.median(q[x]) for x in k]); last = float(max(float(r["end_sec"]) for r in R)); sec = lambda x: np.interp(x, np.r_[k / 24, max(end, k[-1] / 24 + .01)], np.r_[t, max(last, t[-1] + .01)])
+    r = 12; G = []
+    for L in (top(N, N0), top(choose(P, N, N0), N0)):
+        y = np.zeros(int(end * r) + 2, int)
+        for a, b, m in L: y[int(round(a * r)):int(round(b * r))] = m
+        G.append(y)
+    y = np.where((G[0] == G[1]), G[0], -1); T = int(last * 100) + 1; g = (np.interp(np.arange(T) / 100, sec(np.arange(len(y)) / r), np.arange(len(y)))).astype(int); return y[g.clip(0, len(y) - 1)]
+
+
 def jobs(D, sym, src):
+    if src == "bsd":
+        import joblib
+        M = joblib.load(sym); B = D.parent / "new2/BSD_1.0"; W = {"55": "Beethoven-S3", "67": "Beethoven-S5", "92": "Beethoven-S7"}
+        for w in sorted((B / "02_Audio/wav_44100").glob("*.wav")):
+            n = w.stem; f = B / f"03_NoteAnnotations/Note-Level-Alignment/{n}.csv"
+            if f.exists(): yield w, beethoven(f, M), n.replace("-", "m"), dict(fold=-9, group=W.get(str(int(n.split("Op")[1][:3])), n.split("-")[0]))        # ORCHSET has excerpts of 3, 5 and 7: the training script gives them their fold
     if src == "song":
         singers, locked = rwc(D); a = sorted(s for s in singers if not set(singers[s]) & set(locked)); random.Random(0).shuffle(a)
         for i, s in enumerate(a):

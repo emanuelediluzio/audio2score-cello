@@ -5,8 +5,8 @@ import json, math, os, re, subprocess, sys, time, zipfile
 from pathlib import Path
 OUT = Path(os.environ.get("OUT", "/kaggle/working")); TMP = Path(os.environ.get("TMPD", "/tmp/a2s")); IN = Path(os.environ.get("INP", "/kaggle/input")); SR, T, SH = 24000, 300, (-5, -3, -1, 0, 2, 4, 6); STEPS, BS, RANK = int(os.environ.get("STEPS", 2400)), 8, 16
 COMMIT = "edb9e7562be134aac92d1eadf5bfe868453d9386"; HF = "https://huggingface.co/anime-song/SheetSage2-Refined/resolve/main"; GH = "https://github.com/emanuelediluzio/audio2score-parts/raw/01e2ee6/models"
-MIX = dict(orch=.28, symph=.14, song=.2, mdb=.08, guitar=.1, piano=.06, violin=.05, cello=.04, flute=.05)  # share of each source in a batch; fixed before any result
-NEW = dict(symph=3, song=2, mdb=1)  # sources made by a2s.new_data, with the pieces of each recording that are heard in the test
+MIX = dict(orch=.26, symph=.08, bsd=.14, song=.14, stem=.1, mdb=.06, guitar=.07, piano=.05, violin=.04, cello=.03, flute=.03)  # share of each source in a batch; fixed before any result
+NEW = dict(symph=3, bsd=1, song=2, stem=1, mdb=1)  # sources made by a2s.new_data, with the pieces of each recording that are heard in the test
 NOTES = ("guitar", "piano", "violin", "cello", "flute")  # sources whose note onsets are annotated; elsewhere the released model says where notes begin
 
 
@@ -85,13 +85,14 @@ def prepare():
 
 
 def extra(D, meta):
-    """pieces of symphonies and songs (a2s.new_data). Beethoven's Ninth goes to the fold of its excerpts in ORCHSET"""
+    """pieces of symphonies and songs (a2s.new_data, a2s.voice_pitch). Symphonies with excerpts in ORCHSET go to the fold of these; the others are in every training set"""
     import numpy as np, soundfile as sf
-    for s in ("symph", "song", "mdb"):
+    home = {m["group"]: m["fold"] for m in meta.values() if m["src"] == "orch"}
+    for s in NEW:
         j = next(IN.rglob(f"{s}.json")); L = np.load(j.with_suffix(".npz")); W = {p.stem: p for p in j.parent.glob("*.flac")}
         for n, m in json.load(open(j)).items():
             x, sr = sf.read(W[n], dtype="float32"); assert sr == SR and abs(len(x) / SR - len(L[n]) / 100) < .5, (n, sr, len(x), len(L[n]))
-            m["fold"] = meta["Beethoven-S9-II-ex1"]["fold"] if s == "symph" else m["fold"]; np.savez(D / f"{n}.npz", wav=(x / (np.abs(x).max() + 1e-6) * .9).astype(np.float16), lab=L[n].astype(int), on=np.zeros(0, np.float32)); meta[n] = m
+            m["fold"] = home.get(m["group"], -9) if s in ("symph", "bsd") else m["fold"]; np.savez(D / f"{n}.npz", wav=(x / (np.abs(x).max() + 1e-6) * .9).astype(np.float16), lab=L[n].astype(int), on=np.zeros(0, np.float32)); meta[n] = m
 
 
 def gt(p):
@@ -132,15 +133,18 @@ def train(fold, dev):
             if fold < 0 or m["fold"] != fold: by[m["src"]].setdefault(m["group"] if m["src"] != "piano" else "pop", []).append(n)
         src = [s for s in MIX if by[s]]; pr = np.array([MIX[s] for s in src]); pr /= pr.sum(); opt = torch.optim.AdamW([dict(params=lp, lr=2e-4, weight_decay=.01), dict(params=hp, lr=1e-4, weight_decay=0)]); sch = torch.optim.lr_scheduler.OneCycleLR(opt, [2e-4, 1e-4], STEPS, pct_start=.1); sc = torch.amp.GradScaler("cuda"); print("fold", fold, {s: (len(by[s]), sum(map(len, by[s].values()))) for s in src}, flush=True)
         for st in range(1, STEPS + 1):
-            X, Y, M, N, K = [], [], [], [], []
+            X, Y, M, N, K, V = [], [], [], [], [], []
             for _ in range(BS):
                 u = src[rng.choice(len(src), p=pr)]; g = list(by[u].values()); allx = [n for c in g for n in c]; n = allx[rng.integers(len(allx))] if rng.random() < .5 else (lambda c: c[rng.integers(len(c))])(g[rng.integers(len(g))]); lab = Z[n]["lab"]  # recordings and works both get a say
                 sh = int(rng.integers(-6, 7)); r = round(SR * 2 ** (sh / 12) / 10) * 10 / SR; x = tune(wav(n), sh); L = int(len(x) / 960); s = int(rng.integers(0, max(1, L - T + 1))); c = ((s + np.arange(T) + .5) / 25 * r * 100).astype(int); ok = (c < len(lab)) & (s + np.arange(T) < L); q = lab[np.minimum(c, len(lab) - 1)]; ok &= q >= 0; q = np.where((q > 0) & (q + sh >= 21) & (q + sh <= 108), q + sh - 20, 0)
-                o = np.zeros(T, np.float32); i = (Z[n]["on"] / r * 25).astype(int) - s; o[i[(i >= 0) & (i < T)]] = 1; x = x[s * 960 : (s + T) * 960]; x = F.pad(x, (0, T * 960 - len(x))) * float(10 ** rng.uniform(-.6, .15)); X.append(x); Y.append(q); M.append(ok); N.append(o); K.append(u in NOTES)
-            x = torch.stack(X).to(dev); f = lambda v, d: torch.from_numpy(np.stack(v)).to(dev, d); y, m, o, k1 = f(Y, torch.long), f(M, torch.float32), f(N, torch.float32), torch.tensor(K, device=dev)[:, None]
+                o = np.zeros(T, np.float32); i = (Z[n]["on"] / r * 25).astype(int) - s; o[i[(i >= 0) & (i < T)]] = 1; x = x[s * 960 : (s + T) * 960]; x = F.pad(x, (0, T * 960 - len(x))) * float(10 ** rng.uniform(-.6, .15)); X.append(x); Y.append(q); M.append(ok); N.append(o); K.append(u in NOTES); V.append(u == "bsd")
+            x = torch.stack(X).to(dev); f = lambda v, d: torch.from_numpy(np.stack(v)).to(dev, d); y, m, o, k1, fr = f(Y, torch.long), f(M, torch.float32), f(N, torch.float32), torch.tensor(K, device=dev)[:, None], torch.tensor(V, device=dev)[:, None]
             with torch.no_grad(): Lora.on = False; enc.eval(); on0 = torch.sigmoid(run(ref, x)[1]); Lora.on = True
             enc.train(); head.train(); p, on, _ = run(head, x); k = min(p.shape[1], T); tg = torch.where(k1, o[:, :k], on0[:, :k]); near = F.max_pool1d(o[:, None], 3, 1, 1)[:, 0, :k]; w = m[:, :k] * torch.where(k1 & (near > 0) & (o[:, :k] == 0), .3, 1.0) * torch.where(k1 & (o[:, :k] > 0), 2.0, 1.0)
-            ce = (F.cross_entropy(p[:, :k].transpose(1, 2), y[:, :k], reduction="none", label_smoothing=.02) * m[:, :k]).sum() / m[:, :k].sum(); bo = (F.binary_cross_entropy_with_logits(on[:, :k], tg, reduction="none") * w).sum() / m[:, :k].sum()  # onsets: annotated ones where there are any, otherwise those of the released model
+            ce = F.cross_entropy(p[:, :k].transpose(1, 2), y[:, :k], reduction="none", label_smoothing=.02)
+            if fr.any():  # automatic labels of symphonies: the note counts, in whichever of the three octaves around it
+                lp = F.log_softmax(p[:, :k].float(), -1); z = y[:, :k]; oc = torch.stack([torch.where((z > 0) & (z + d >= 1) & (z + d <= 88), lp.gather(-1, (z + d).clamp(1, 88)[..., None])[..., 0], torch.full_like(ce, -30)) for d in (-12, 0, 12)]); ce = torch.where(fr & (z > 0), -torch.logsumexp(oc, 0), ce)
+            ce = (ce * m[:, :k]).sum() / m[:, :k].sum(); bo = (F.binary_cross_entropy_with_logits(on[:, :k], tg, reduction="none") * w).sum() / m[:, :k].sum()  # onsets: annotated ones where there are any, otherwise those of the released model
             L = ce + 2 * bo + 1e-3 * sum(((a - b) ** 2).sum() for a, b in zip(hp, h0)); sc.scale(L).backward(); sc.unscale_(opt); nn.utils.clip_grad_norm_(hp + lp, 1.0); sc.step(opt); sc.update(); opt.zero_grad(); sch.step()
             if st % 50 == 0: print(f"fold {fold} step {st} ce {ce.item():.3f} onset {bo.item():.3f} {time.time()-t0:.0f}s", flush=True)
     enc.eval(); head.eval(); S = {}; te = [n for n in tests(meta) if fold < -1 or meta[n]["fold"] == fold or fold == -1 and meta[n]["src"] == "orch"][: 2 if fold == -1 else None]
