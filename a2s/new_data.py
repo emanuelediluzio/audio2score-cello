@@ -47,6 +47,19 @@ def cut(src, wav, lab, out, name, **meta):
     return K
 
 
+def apart(D, z, n, c):
+    """seconds between our bar starts and those of the Beethoven Symphony Dataset (nan where unknown); its bar numbers may run one or two off ours"""
+    R = [r for r in csv.DictReader(open(D / f"BSD_1.0/03_NoteAnnotations/Note-Level-Alignment/Beethoven_Op125-0{n[2]}_{c}.csv"), delimiter=";") if r["start_sec"]]; by = defaultdict(list); T = z["bar_secs"]; best = np.full(len(T), np.nan)
+    for r in R:
+        m = float(r["start_meas"])
+        if abs(m - round(m)) < 1e-3: by[round(m)].append(float(r["start_sec"]))
+    if n == "be2": return best                                                                                   # repeats: numbers do not tell which time
+    import warnings
+    E = np.array([[abs(T[j] - np.median(by[no + 1 + o])) if len(by[no + 1 + o]) > 2 else np.nan for j, no in enumerate(z["bar_no"])] + [np.nan] for o in range(-3, 4)]); w = 20; P = np.pad(E, ((0, 0), (w, w)), constant_values=np.nan)
+    with warnings.catch_warnings(): warnings.simplefilter("ignore"); near = np.nanmedian(np.lib.stride_tricks.sliding_window_view(P, 2 * w + 1, 1), 2)      # the shift of the numbers is that of the 40 bars around, never of a single bar
+    return E[np.nan_to_num(near, nan=1e9).argmin(0), np.arange(len(T))]
+
+
 def jobs(D, sym, src):
     if src == "song":
         singers, locked = rwc(D); a = sorted(s for s in singers if not set(singers[s]) & set(locked)); random.Random(0).shuffle(a)
@@ -62,7 +75,7 @@ def jobs(D, sym, src):
         for p in sorted(Path(sym).glob("be*.npz")):
             z = np.load(p); n, c = p.stem.split("_"); T = int(z["secs"][-1] * 100); y = np.zeros(T, int); wav = D / f"BSD_1.0/02_Audio/wav_44100/Beethoven_Op125-0{n[2]}_{c}.wav"
             for a, b, k in z["line"]: y[int(a * 100):int(b * 100)] = k
-            bad = np.abs(z["bar_secs"] - z["bar_secs2"]) > .25
+            bad = (np.abs(z["bar_secs"] - z["bar_secs2"]) > .25) | (np.nan_to_num(apart(D, z, n, c)) > .25)
             for i in np.flatnonzero(bad[:-1] | bad[1:]): y[int(z["bar_secs"][i] * 100):int(z["bar_secs"][i + 1] * 100)] = -1
             yield wav, y, p.stem, dict(fold=-9, group="Beethoven-S9", kind=n)                                    # the fold of ORCHSET's Beethoven 9, set by the training script
 
