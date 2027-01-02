@@ -1,11 +1,13 @@
-"""One melody model for many instruments: LoRA on the encoder + head, on ORCHSET and on real recordings of guitar, violin, cello and flute, plus rendered piano.
-Kaggle, 2 GPUs, with the datasets alonhaviv/guitarset, imsparsh/musicnet-dataset, jbraga/traditional-flute-dataset attached.
--> OUT/meta.json, OUT/f{0..3}.npz (held-out posteriors), OUT/base.npz and OUT/orch.npz (released model, ORCHSET-only model), OUT/all.safetensors, OUT/test_audio.zip"""
+"""One melody model for many instruments: LoRA on the encoder + head, on ORCHSET and on real recordings of guitar, violin, cello and flute, plus rendered piano, whole symphonies and songs.
+Kaggle, 2 GPUs, with the datasets alonhaviv/guitarset, imsparsh/musicnet-dataset, jbraga/traditional-flute-dataset and the pieces made by a2s.new_data attached.
+-> OUT/meta.json, OUT/f{0..3}.npz (held-out posteriors), OUT/base.npz and OUT/orch.npz (released model, model of the first version of the paper), OUT/all.safetensors, OUT/test_audio.zip"""
 import json, math, os, re, subprocess, sys, time, zipfile
 from pathlib import Path
-OUT = Path(os.environ.get("OUT", "/kaggle/working")); TMP = Path(os.environ.get("TMPD", "/tmp/a2s")); IN = Path(os.environ.get("INP", "/kaggle/input")); SR, T, SH = 24000, 300, (-5, -3, -1, 0, 2, 4, 6); STEPS, BS, RANK = int(os.environ.get("STEPS", 900)), 8, 16
-COMMIT = "edb9e7562be134aac92d1eadf5bfe868453d9386"; HF = "https://huggingface.co/anime-song/SheetSage2-Refined/resolve/main"; GH = "https://github.com/emanuelediluzio/audio2score-cello/raw/d1a17bc/models"
-MIX = dict(orch=.4, guitar=.2, piano=.15, violin=.08, cello=.07, flute=.1)  # share of each source in a batch; fixed before any result
+OUT = Path(os.environ.get("OUT", "/kaggle/working")); TMP = Path(os.environ.get("TMPD", "/tmp/a2s")); IN = Path(os.environ.get("INP", "/kaggle/input")); SR, T, SH = 24000, 300, (-5, -3, -1, 0, 2, 4, 6); STEPS, BS, RANK = int(os.environ.get("STEPS", 2400)), 8, 16
+COMMIT = "edb9e7562be134aac92d1eadf5bfe868453d9386"; HF = "https://huggingface.co/anime-song/SheetSage2-Refined/resolve/main"; GH = "https://github.com/emanuelediluzio/audio2score-parts/raw/01e2ee6/models"
+MIX = dict(orch=.28, symph=.14, song=.2, mdb=.08, guitar=.1, piano=.06, violin=.05, cello=.04, flute=.05)  # share of each source in a batch; fixed before any result
+NEW = dict(symph=3, song=2, mdb=1)  # sources made by a2s.new_data, with the pieces of each recording that are heard in the test
+NOTES = ("guitar", "piano", "violin", "cello", "flute")  # sources whose note onsets are annotated; elsewhere the released model says where notes begin
 
 
 def setup():
@@ -78,7 +80,18 @@ def prepare():
         for a, k, p, v in sorted(ev): q = round(a * 960); tr.append(mido.Message("note_on" if k else "note_off", note=p, velocity=v, time=q - now)); now = q
         mid.save(tmp / f"{i}.mid"); subprocess.run(["fluidsynth", "-ni", "-q", "-g", "0.7", "-r", str(SR), "-F", str(tmp / f"{i}.wav"), "/usr/share/sounds/sf2/" + ("TimGM6mb.sf2" if test else "FluidR3_GM.sf2"), str(tmp / f"{i}.mid")], check=True, capture_output=True); x = read(tmp / f"{i}.wav")[: d * SR]; put(f"pop{i}", x, [(max(0, a - st), min(d, b - st), p) for a, b, p, v in N["MELODY"] if b > st and a < st + d], "piano", j % 4 if test else -1, i)
     with ThreadPool(4) as P: P.map(pop, range(len(ids)))
+    extra(D, meta)
     json.dump(meta, open(OUT / "meta.json", "w"), indent=0); print({s: sum(m["src"] == s for m in meta.values()) for s in MIX}, flush=True)
+
+
+def extra(D, meta):
+    """pieces of symphonies and songs (a2s.new_data). Beethoven's Ninth goes to the fold of its excerpts in ORCHSET"""
+    import numpy as np, soundfile as sf
+    for s in ("symph", "song", "mdb"):
+        j = next(IN.rglob(f"{s}.json")); L = np.load(j.with_suffix(".npz")); W = {p.stem: p for p in j.parent.glob("*.flac")}
+        for n, m in json.load(open(j)).items():
+            x, sr = sf.read(W[n], dtype="float32"); assert sr == SR and abs(len(x) / SR - len(L[n]) / 100) < .5, (n, sr, len(x), len(L[n]))
+            m["fold"] = meta["Beethoven-S9-II-ex1"]["fold"] if s == "symph" else m["fold"]; np.savez(D / f"{n}.npz", wav=(x / (np.abs(x).max() + 1e-6) * .9).astype(np.float16), lab=L[n].astype(int), on=np.zeros(0, np.float32)); meta[n] = m
 
 
 def gt(p):
@@ -88,7 +101,7 @@ def gt(p):
     return (b if b.exists() else a), [(t * k, (t + d) * k, 69 + 12 * np.log2(f / 440)) for t, f, d in np.loadtxt(p, delimiter=",")[:, :3] if f > 0]
 
 def train(fold, dev):
-    """fold 0-3: trains on the others and listens to the held-out recordings; -1: trains on everything; -2, -3: no training, the released and the ORCHSET-only model"""
+    """fold 0-3: trains on the others and listens to the held-out recordings; -1: trains on everything; -2, -3: no training, the released model and the one of the first version of the paper (held out on the new sources only)"""
     import numpy as np, torch, torch.nn as nn, torch.nn.functional as F, torchaudio
     from safetensors.torch import save_file, load_file; from sheetsage2_refined.beats import load_encoder; from sheetsage2_refined.heads import load_head, LINE
     torch.manual_seed(0); rng = np.random.default_rng(0); meta = json.load(open(OUT / "meta.json")); Z = {n: dict(np.load(TMP / f"items/{n}.npz")) for n in meta}; tune = lambda x, sh: x if sh == 0 else torchaudio.functional.resample(x, round(SR * 2 ** (sh / 12) / 10) * 10, SR); wav = lambda n: torch.from_numpy(Z[n]["wav"].astype(np.float32))
@@ -122,8 +135,8 @@ def train(fold, dev):
             X, Y, M, N, K = [], [], [], [], []
             for _ in range(BS):
                 u = src[rng.choice(len(src), p=pr)]; g = list(by[u].values()); allx = [n for c in g for n in c]; n = allx[rng.integers(len(allx))] if rng.random() < .5 else (lambda c: c[rng.integers(len(c))])(g[rng.integers(len(g))]); lab = Z[n]["lab"]  # recordings and works both get a say
-                sh = int(rng.integers(-6, 7)); r = round(SR * 2 ** (sh / 12) / 10) * 10 / SR; x = tune(wav(n), sh); L = int(len(x) / 960); s = int(rng.integers(0, max(1, L - T + 1))); c = ((s + np.arange(T) + .5) / 25 * r * 100).astype(int); ok = (c < len(lab)) & (s + np.arange(T) < L); q = lab[np.minimum(c, len(lab) - 1)]; q = np.where((q > 0) & (q + sh >= 21) & (q + sh <= 108), q + sh - 20, 0)
-                o = np.zeros(T, np.float32); i = (Z[n]["on"] / r * 25).astype(int) - s; o[i[(i >= 0) & (i < T)]] = 1; x = x[s * 960 : (s + T) * 960]; x = F.pad(x, (0, T * 960 - len(x))) * float(10 ** rng.uniform(-.6, .15)); X.append(x); Y.append(q); M.append(ok); N.append(o); K.append(u != "orch")
+                sh = int(rng.integers(-6, 7)); r = round(SR * 2 ** (sh / 12) / 10) * 10 / SR; x = tune(wav(n), sh); L = int(len(x) / 960); s = int(rng.integers(0, max(1, L - T + 1))); c = ((s + np.arange(T) + .5) / 25 * r * 100).astype(int); ok = (c < len(lab)) & (s + np.arange(T) < L); q = lab[np.minimum(c, len(lab) - 1)]; ok &= q >= 0; q = np.where((q > 0) & (q + sh >= 21) & (q + sh <= 108), q + sh - 20, 0)
+                o = np.zeros(T, np.float32); i = (Z[n]["on"] / r * 25).astype(int) - s; o[i[(i >= 0) & (i < T)]] = 1; x = x[s * 960 : (s + T) * 960]; x = F.pad(x, (0, T * 960 - len(x))) * float(10 ** rng.uniform(-.6, .15)); X.append(x); Y.append(q); M.append(ok); N.append(o); K.append(u in NOTES)
             x = torch.stack(X).to(dev); f = lambda v, d: torch.from_numpy(np.stack(v)).to(dev, d); y, m, o, k1 = f(Y, torch.long), f(M, torch.float32), f(N, torch.float32), torch.tensor(K, device=dev)[:, None]
             with torch.no_grad(): Lora.on = False; enc.eval(); on0 = torch.sigmoid(run(ref, x)[1]); Lora.on = True
             enc.train(); head.train(); p, on, _ = run(head, x); k = min(p.shape[1], T); tg = torch.where(k1, o[:, :k], on0[:, :k]); near = F.max_pool1d(o[:, None], 3, 1, 1)[:, 0, :k]; w = m[:, :k] * torch.where(k1 & (near > 0) & (o[:, :k] == 0), .3, 1.0) * torch.where(k1 & (o[:, :k] > 0), 2.0, 1.0)
@@ -140,12 +153,12 @@ def train(fold, dev):
 
 
 def tests(meta):
-    """every ORCHSET excerpt, flute fragment and held-out piano song; five solos per guitarist, alone and accompanied; up to four pieces of each violin, cello and flute movement"""
+    """two pieces of each held-out song, three of each movement of Beethoven 9, one of each MedleyDB song; every ORCHSET excerpt, flute fragment and held-out piano song; five solos per guitarist, alone and accompanied; up to four pieces of each violin, cello and flute movement"""
     import collections
     c = collections.Counter(); out = []
     for n, m in meta.items():
-        k = (m["group"], m.get("kind")) if m["src"] == "guitar" else n.split("_")[0] if n.startswith("mn") else None
-        if m["fold"] >= 0 and (k is None or c[k] < (5 if m["src"] == "guitar" else 4)): c[k] += 1; out.append(n)
+        k = (m["group"], m.get("kind")) if m["src"] == "guitar" else n.rsplit("_", 1)[0] if m["src"] in NEW else n.split("_")[0] if n.startswith("mn") else None
+        if m["fold"] >= 0 and (k is None or c[k] < NEW.get(m["src"], 5 if m["src"] == "guitar" else 4)): c[k] += 1; out.append(n)
     return out
 
 
@@ -154,5 +167,5 @@ if __name__ == "__main__":
     setup(); prepare(); import numpy as np, soundfile as sf; meta = json.load(open(OUT / "meta.json"))
     with zipfile.ZipFile(OUT / "test_audio.zip", "w") as z:
         for n in tests(meta):
-            if meta[n]["src"] != "orch": d = np.load(TMP / f"items/{n}.npz"); sf.write(TMP / "x.flac", d["wav"].astype(np.float32), SR); z.write(TMP / "x.flac", f"{n}.flac"); np.savez(TMP / "x.npz", lab=d["lab"], on=d["on"]); z.write(TMP / "x.npz", f"{n}.npz")
+            if meta[n]["src"] in NOTES: d = np.load(TMP / f"items/{n}.npz"); sf.write(TMP / "x.flac", d["wav"].astype(np.float32), SR); z.write(TMP / "x.flac", f"{n}.flac"); np.savez(TMP / "x.npz", lab=d["lab"], on=d["on"]); z.write(TMP / "x.npz", f"{n}.npz")
     P = [subprocess.Popen([sys.executable, __file__, f"cuda:{i}"] + j) for i, j in enumerate([["0", "2", "-1"], ["1", "3", "-2", "-3"]])]; sys.exit(max(p.wait() for p in P))

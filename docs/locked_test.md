@@ -30,6 +30,18 @@ None of these works is in any training set of ours. CHIME did not train on them 
 
 On the orchestral part, a raw pitch accuracy above that of every other system, with an interval of the difference to CHIME that excludes zero. On the sung parts, closing at least half of the gap to CHIME that the current model has on ADC2004 and MIREX05, without losing more than one point on the six single-instrument sets and on ORCHSET.
 
+## The references, as fixed on 2 January 2027
+
+76 recordings, made by `a2s/locked.py`; fingerprint of all labels `3f0ae92290e5883d` (`python -m a2s.locked sum`).
+
+| Part | Recordings | Hours | With melody | Left out | Energy at the reference | Same, moved by 3 s |
+|---|---|---|---|---|---|---|
+| Orchestra | 8 | 1.21 | 83% | 7% | 80% | 36% |
+| Sung, popular | 20 | 1.26 | 49% | 29% | 77% | 27% |
+| Sung, classical | 48 | 2.06 | 67% | 21% | 70% | 39% |
+
+"Energy at the reference" checks the labels with the spectrum alone: the share of frames in which the harmonics of the reference pitch are stronger than those one and two semitones away (chance is 20%).
+
 ## Changes to the rules, all made before any system was run on this music
 
 - 2 January 2027. Rule 4 first said "the highest instrument marked as melody". ORCHSET and the MCTL scores share passages of Beethoven's and Dvořák's Ninth, neither of them in this test. There, the plain highest instrument gives the octave chosen by ORCHSET's listeners for 52% of the notes, because flutes double the tune an octave above it. Leaving the doubling flutes out gives 86%. The rule was chosen on those passages (365 notes of 6 excerpts).
