@@ -101,12 +101,24 @@ Neural networks listen for the melody, the beats and all the other notes. The st
 
 | Model | Right pitch | Right note, any octave |
 |---|---|---|
+| Deep Salience (2017) | 55.1% | 73.4% |
+| source-filter + C-RNN (2018) | 64.5% | 79.3% |
+| best earlier figure we found (method of Durrieu et al., as reported by Bosch et al., ISMIR 2016) | 68% | 80% |
 | highest note heard by MuScriptor | 61.5% | 78.9% |
 | SheetSage2-Refined melody head, as released | 71.3% | 89.8% |
 | encoder and head adapted to ORCHSET | 79.5% | 90.3% |
 | **this system** | **80.8%** | **91.1%** |
 
 The gain over the released head is 9.5 points, with a 95% interval from 0.4 to 18.2. What is left is mostly the octave.
+
+[CHIME](https://github.com/TGeorgeLearning/CHIME) (2026) scores 84.5% here, but its published code trains on all of ORCHSET, so that is accuracy on music it has studied (tested the same way, ours scores 92.3%). On recordings that neither model has seen, the right pitch is found this often:
+
+| | Guitar | Guitar with accompaniment | Violin | Cello | Flute | Piano |
+|---|---|---|---|---|---|---|
+| CHIME | 89% | 78% | 60% | 66% | 81% | 74% |
+| **this system** | **91%** | **89%** | **79%** | **83%** | **87%** | **87%** |
+
+Our model was trained on other works from the same collections, which helps it. On the public sets ADC2004 and MIREX05 the two are level on instruments, and **CHIME is clearly better on singing** (89% against 73–78%). If the melody is sung, use a model made for singing. All figures: `results/rivals.txt` and `results/melody_sets.txt`.
 
 **Melody of one instrument**, on players, works and songs held out of training. F1 of the notes: right pitch, and a start within 50 ms.
 

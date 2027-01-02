@@ -1,0 +1,73 @@
+
+guitar alone: 30 recordings, 6 groups
+  ours                 RPA 0.912 RCA 0.914 OA 0.869   ours - this: RPA +0.000 [0. 0.] RCA +0.000 [0. 0.] OA +0.000 [0. 0.]
+  released             RPA 0.854 RCA 0.898 OA 0.742   ours - this: RPA +0.058 [0.012 0.132] RCA +0.015 [-0.003  0.031] OA +0.128 [0.086 0.192]
+  highest note         RPA 0.885 RCA 0.889 OA 0.712   ours - this: RPA +0.027 [0.01  0.045] RCA +0.025 [0.011 0.042] OA +0.157 [0.138 0.178]
+  pYIN                 RPA 0.811 RCA 0.84 OA 0.714   ours - this: RPA +0.101 [0.061 0.153] RCA +0.074 [0.049 0.103] OA +0.155 [0.128 0.192]
+  PaperCHIME 86        RPA 0.887 RCA 0.893 OA 0.559 (0.716)   ours - this: RPA +0.026 [0.009 0.041] RCA +0.021 [0.005 0.035] OA +0.311 [0.237 0.393]
+  PaperCHIME 172       RPA 0.89 RCA 0.893 OA 0.6 (0.721)   ours - this: RPA +0.022 [0.006 0.037] RCA +0.021 [0.005 0.036] OA +0.270 [0.199 0.354]
+  UltimateCHIME 86     RPA 0.878 RCA 0.891 OA 0.641 (0.704)   ours - this: RPA +0.034 [0.016 0.052] RCA +0.023 [0.011 0.034] OA +0.229 [0.151 0.303]
+
+guitar accompanied: 30 recordings, 6 groups
+  ours                 RPA 0.889 RCA 0.89 OA 0.854   ours - this: RPA +0.000 [0. 0.] RCA +0.000 [0. 0.] OA +0.000 [0. 0.]
+  released             RPA 0.85 RCA 0.888 OA 0.741   ours - this: RPA +0.039 [-0.011  0.116] RCA +0.002 [-0.017  0.021] OA +0.112 [0.072 0.174]
+  highest note         RPA 0.591 RCA 0.621 OA 0.474   ours - this: RPA +0.297 [0.22  0.365] RCA +0.269 [0.197 0.333] OA +0.380 [0.326 0.434]
+  pYIN                 RPA 0.195 RCA 0.437 OA 0.228   ours - this: RPA +0.694 [0.637 0.75 ] RCA +0.453 [0.417 0.501] OA +0.626 [0.589 0.655]
+  PaperCHIME 86        RPA 0.776 RCA 0.795 OA 0.552 (0.627)   ours - this: RPA +0.112 [0.065 0.159] RCA +0.095 [0.052 0.137] OA +0.302 [0.236 0.368]
+  PaperCHIME 172       RPA 0.78 RCA 0.795 OA 0.574 (0.634)   ours - this: RPA +0.109 [0.061 0.154] RCA +0.095 [0.052 0.137] OA +0.280 [0.221 0.339]
+  UltimateCHIME 86     RPA 0.762 RCA 0.782 OA 0.536 (0.610)   ours - this: RPA +0.127 [0.07  0.185] RCA +0.108 [0.061 0.156] OA +0.317 [0.227 0.409]
+
+orch: 64 recordings, 19 groups
+  ours                 RPA 0.808 RCA 0.911 OA 0.777   ours - this: RPA +0.000 [0. 0.] RCA +0.000 [0. 0.] OA +0.000 [0. 0.]
+  released             RPA 0.743 RCA 0.903 OA 0.705   ours - this: RPA +0.065 [-0.005  0.133] RCA +0.008 [-0.01   0.022] OA +0.072 [0.003 0.137]
+  highest note         RPA 0.615 RCA 0.789 OA 0.581   ours - this: RPA +0.193 [0.128 0.282] RCA +0.122 [0.083 0.173] OA +0.195 [0.133 0.282]
+  ds melody1           RPA 0.528 RCA 0.743 OA 0.365 (0.494)   ours - this: RPA +0.280 [0.221 0.336] RCA +0.168 [0.137 0.198] OA +0.411 [0.353 0.475]
+  ds melody2           RPA 0.551 RCA 0.734 OA 0.416 (0.515)   ours - this: RPA +0.257 [0.204 0.308] RCA +0.178 [0.147 0.209] OA +0.361 [0.305 0.419]
+  ds melody3           RPA 0.502 RCA 0.738 OA 0.371 (0.471)   ours - this: RPA +0.307 [0.234 0.376] RCA +0.174 [0.144 0.202] OA +0.406 [0.341 0.473]
+  mt base_experiment   RPA 0.46 RCA 0.723 OA 0.347 (0.432)   ours - this: RPA +0.348 [0.285 0.424] RCA +0.188 [0.159 0.219] OA +0.430 [0.367 0.504]
+  mt mf0_melody        RPA 0.531 RCA 0.765 OA 0.328 (0.497)   ours - this: RPA +0.277 [0.229 0.328] RCA +0.146 [0.123 0.166] OA +0.449 [0.387 0.515]
+  mt all_plus_guitar   RPA 0.433 RCA 0.718 OA 0.252 (0.406)   ours - this: RPA +0.375 [0.297 0.468] RCA +0.194 [0.161 0.228] OA +0.524 [0.451 0.609]
+  crnn                 RPA 0.645 RCA 0.793 OA 0.48   ours - this: RPA +0.163 [0.132 0.193] RCA +0.118 [0.092 0.145] OA +0.296 [0.247 0.348]
+  sfnmf                RPA 0.593 RCA 0.774 OA 0.554   ours - this: RPA +0.215 [0.17  0.264] RCA +0.138 [0.11  0.166] OA +0.222 [0.178 0.27 ]
+  PaperCHIME 86        RPA 0.841 RCA 0.91 OA 0.782 (0.789)   ours - this: RPA -0.033 [-0.088  0.018] RCA +0.001 [-0.039  0.038] OA -0.006 [-0.061  0.043]
+  PaperCHIME 172       RPA 0.845 RCA 0.914 OA 0.794 (0.797)   ours - this: RPA -0.037 [-0.094  0.015] RCA -0.002 [-0.044  0.036] OA -0.017 [-0.073  0.032]
+  UltimateCHIME 86     RPA 0.838 RCA 0.907 OA 0.783 (0.788)   ours - this: RPA -0.030 [-0.084  0.018] RCA +0.004 [-0.035  0.038] OA -0.007 [-0.063  0.042]
+
+flute: 42 recordings, 4 groups
+  ours                 RPA 0.87 RCA 0.886 OA 0.865   ours - this: RPA +0.000 [0. 0.] RCA +0.000 [0. 0.] OA +0.000 [0. 0.]
+  released             RPA 0.745 RCA 0.834 OA 0.76   ours - this: RPA +0.125 [0.063 0.279] RCA +0.052 [0.035 0.101] OA +0.105 [0.059 0.232]
+  highest note         RPA 0.774 RCA 0.805 OA 0.739   ours - this: RPA +0.097 [0.029 0.118] RCA +0.080 [0.044 0.096] OA +0.127 [0.085 0.148]
+  pYIN                 RPA 0.716 RCA 0.759 OA 0.673   ours - this: RPA +0.154 [0.038 0.226] RCA +0.127 [0.049 0.175] OA +0.192 [0.105 0.245]
+  PaperCHIME 86        RPA 0.819 RCA 0.842 OA 0.67 (0.773)   ours - this: RPA +0.051 [0.017 0.085] RCA +0.044 [0.026 0.073] OA +0.195 [0.116 0.278]
+  PaperCHIME 172       RPA 0.814 RCA 0.837 OA 0.701 (0.763)   ours - this: RPA +0.056 [0.016 0.087] RCA +0.048 [0.028 0.071] OA +0.164 [0.095 0.241]
+  UltimateCHIME 86     RPA 0.802 RCA 0.822 OA 0.68 (0.742)   ours - this: RPA +0.069 [0.026 0.095] RCA +0.064 [0.034 0.091] OA +0.185 [0.157 0.274]
+
+violin: 35 recordings, 3 groups
+  ours                 RPA 0.792 RCA 0.799 OA 0.769   ours - this: RPA +0.000 [0. 0.] RCA +0.000 [0. 0.] OA +0.000 [0. 0.]
+  released             RPA 0.764 RCA 0.775 OA 0.743   ours - this: RPA +0.028 [0.025 0.036] RCA +0.024 [0.023 0.028] OA +0.026 [0.024 0.035]
+  highest note         RPA 0.796 RCA 0.804 OA 0.775   ours - this: RPA -0.005 [-0.027  0.019] RCA -0.005 [-0.025  0.018] OA -0.005 [-0.026  0.017]
+  pYIN                 RPA 0.465 RCA 0.532 OA 0.455   ours - this: RPA +0.327 [0.209 0.392] RCA +0.267 [0.162 0.327] OA +0.314 [0.202 0.377]
+  PaperCHIME 86        RPA 0.607 RCA 0.628 OA 0.547 (0.589)   ours - this: RPA +0.184 [0.107 0.247] RCA +0.171 [0.087 0.234] OA +0.222 [0.15  0.284]
+  PaperCHIME 172       RPA 0.602 RCA 0.625 OA 0.547 (0.583)   ours - this: RPA +0.190 [0.119 0.251] RCA +0.174 [0.094 0.238] OA +0.223 [0.148 0.284]
+  UltimateCHIME 86     RPA 0.591 RCA 0.61 OA 0.548 (0.574)   ours - this: RPA +0.201 [0.116 0.259] RCA +0.189 [0.097 0.246] OA +0.221 [0.128 0.276]
+
+cello: 48 recordings, 2 groups
+  ours                 RPA 0.834 RCA 0.849 OA 0.835   ours - this: RPA +0.000 [0. 0.] RCA +0.000 [0. 0.] OA +0.000 [0. 0.]
+  released             RPA 0.709 RCA 0.814 OA 0.712   ours - this: RPA +0.125 [0.105 0.146] RCA +0.035 [0.025 0.046] OA +0.123 [0.103 0.143]
+  highest note         RPA 0.804 RCA 0.814 OA 0.806   ours - this: RPA +0.030 [0.002 0.057] RCA +0.035 [0.015 0.055] OA +0.029 [0.002 0.056]
+  pYIN                 RPA 0.495 RCA 0.555 OA 0.491   ours - this: RPA +0.339 [0.314 0.364] RCA +0.294 [0.28  0.309] OA +0.345 [0.319 0.37 ]
+  PaperCHIME 86        RPA 0.659 RCA 0.691 OA 0.584 (0.661)   ours - this: RPA +0.175 [0.158 0.193] RCA +0.158 [0.138 0.179] OA +0.252 [0.221 0.283]
+  PaperCHIME 172       RPA 0.655 RCA 0.688 OA 0.599 (0.658)   ours - this: RPA +0.179 [0.161 0.198] RCA +0.161 [0.141 0.18 ] OA +0.236 [0.21  0.262]
+  UltimateCHIME 86     RPA 0.666 RCA 0.693 OA 0.546 (0.657)   ours - this: RPA +0.168 [0.151 0.185] RCA +0.156 [0.138 0.173] OA +0.289 [0.261 0.318]
+
+piano: 48 recordings, 48 groups
+  ours                 RPA 0.869 RCA 0.87 OA 0.83   ours - this: RPA +0.000 [0. 0.] RCA +0.000 [0. 0.] OA +0.000 [0. 0.]
+  released             RPA 0.88 RCA 0.892 OA 0.659   ours - this: RPA -0.011 [-0.031  0.009] RCA -0.022 [-0.041 -0.004] OA +0.171 [0.14  0.201]
+  highest note         RPA 0.664 RCA 0.716 OA 0.471   ours - this: RPA +0.205 [0.167 0.25 ] RCA +0.154 [0.124 0.188] OA +0.359 [0.325 0.395]
+  pYIN                 RPA 0.092 RCA 0.36 OA 0.132   ours - this: RPA +0.777 [0.739 0.813] RCA +0.511 [0.469 0.553] OA +0.698 [0.667 0.73 ]
+  PaperCHIME 86        RPA 0.724 RCA 0.78 OA 0.566 (0.571)   ours - this: RPA +0.145 [0.116 0.175] RCA +0.090 [0.065 0.117] OA +0.264 [0.233 0.295]
+  PaperCHIME 172       RPA 0.736 RCA 0.784 OA 0.575 (0.576)   ours - this: RPA +0.133 [0.105 0.162] RCA +0.086 [0.061 0.113] OA +0.256 [0.228 0.285]
+  UltimateCHIME 86     RPA 0.715 RCA 0.776 OA 0.539 (0.546)   ours - this: RPA +0.154 [0.125 0.183] RCA +0.094 [0.068 0.12 ] OA +0.291 [0.265 0.316]
+
+final model (trained on all of ORCHSET) tested on ORCHSET, in-sample: RPA 0.923 RCA 0.931 OA 0.891
+CHIME is in-sample on ORCHSET too: its dataGeneration/processdata.py uses the whole set for training
