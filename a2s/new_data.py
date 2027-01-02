@@ -1,0 +1,76 @@
+"""Training pieces from whole symphonies and songs, kept apart from the locked test (docs/locked_test.md).
+
+  python -m a2s.new_data songs  DATA                the 20 locked songs of RWC-P (whole singers, ten songs each by men and women, drawn once)
+  python -m a2s.new_data build  DATA SYM OUT SRC    40 s pieces: OUT/<name>.flac (24 kHz, mono) and OUT/<SRC>.npz with the labels at 100 Hz
+
+Labels are MIDI numbers, 0 = no melody, -1 = not known (the loss skips it). SRC: symph (Beethoven 9, MCTL scores aligned by a2s.symphony), song (RWC-P), mdb (MDB-melody-synth).
+"""
+import csv, json, random, subprocess, sys
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import numpy as np
+
+SEC = 40
+
+
+def rwc(D):
+    """-> {singer: [song]} by sex, and the locked songs"""
+    R = [r for r in csv.DictReader(open(D / "rwc-annotations/metadata.csv"), delimiter=";") if r["CollID"] == "P"]; by = defaultdict(lambda: defaultdict(list)); locked = []
+    for r in R: by["F" if "female" in r["SingerInformation"].lower() and "1 male" not in r["SingerInformation"] else "M"][r["Artist"]].append(r["RWCID"])
+    for s in "FM":
+        a = sorted(by[s]); random.Random(0).shuffle(a); n = 0
+        for x in a:
+            if n + len(by[s][x]) <= 10: locked += by[s][x]; n += len(by[s][x])
+    return {**by["F"], **by["M"]}, sorted(locked)
+
+
+def hold(f, width=15):
+    """f0 (Hz, 0 = unvoiced) at 100 Hz -> the semitone of each frame: running median of the pitch, so that vibrato does not change the note"""
+    m = np.where(f > 0, 69 + 12 * np.log2(np.maximum(f, 1) / 440), np.nan); p = np.pad(m, width, constant_values=np.nan); w = np.lib.stride_tricks.sliding_window_view(p, 2 * width + 1)
+    import warnings
+    with warnings.catch_warnings(): warnings.simplefilter("ignore"); q = np.nanmedian(w, 1)
+    return np.where(f > 0, np.round(q), 0).astype(int)
+
+
+def far(lab, sec=1.0):
+    """silences longer than 2 x sec: another instrument may have the tune there, which these annotations do not say"""
+    n = int(sec * 100); v = np.convolve(lab > 0, np.ones(2 * n + 1), "same") > 0; return np.where(v | (lab > 0), lab, -1)
+
+
+def cut(src, wav, lab, out, name, **meta):
+    lab = np.asarray(lab); K = []
+    for k in range(int(np.ceil(len(lab) / 100 / SEC))):
+        y = lab[k * SEC * 100:(k + 1) * SEC * 100]
+        if len(y) < 1000 or (y > 0).mean() < .1: continue
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(k * SEC), "-t", str(len(y) / 100), "-i", str(wav), "-ac", "1", "-ar", "24000", "-sample_fmt", "s16", str(out / f"{name}_{k}.flac")], check=True); K.append((f"{name}_{k}", y.astype(np.int16), dict(src=src, **meta)))
+    return K
+
+
+def jobs(D, sym, src):
+    if src == "song":
+        singers, locked = rwc(D); a = sorted(s for s in singers if not set(singers[s]) & set(locked)); random.Random(0).shuffle(a)
+        for i, s in enumerate(a):
+            for r in singers[s]:
+                f = np.loadtxt(D / f"rwc-annotations/01_annotations_preprocessed/melody/RWC-P/{r}.csv", delimiter=";", skiprows=1)[:, 1]; yield D / f"rwcp/{r}.wav", far(hold(f)), r, dict(fold=i % 4, group=s)
+    if src == "mdb":
+        B = D / "mdb/MDB-melody-synth"; W = sorted(p for p in (B / "audio_mix").glob("*.wav") if not p.name.startswith("._") and not any(x in p.name for x in ("Beethoven", "Grieg")))   # these two may be works of ORCHSET
+        g = sorted({p.name.split("_")[0] if "MusicDelta" not in p.name else p.name.split("_MIX")[0] for p in W}); random.Random(0).shuffle(g)
+        for p in W:
+            q = p.name.split("_MIX")[0]; w = q.split("_")[0] if "MusicDelta" not in q else q; a = np.loadtxt(next((B / "annotation_melody").glob(q + "_*.csv")), delimiter=","); t = np.arange(int(a[-1, 0] * 100)) / 100; f = a[np.searchsorted(a[:, 0], t).clip(0, len(a) - 1), 1]; yield p, far(hold(f)), "mdb_" + q, dict(fold=g.index(w) % 4, group=w)
+    if src == "symph":
+        for p in sorted(Path(sym).glob("be*.npz")):
+            z = np.load(p); n, c = p.stem.split("_"); T = int(z["secs"][-1] * 100); y = np.zeros(T, int); wav = D / f"BSD_1.0/02_Audio/wav_44100/Beethoven_Op125-0{n[2]}_{c}.wav"
+            for a, b, k in z["line"]: y[int(a * 100):int(b * 100)] = k
+            bad = np.abs(z["bar_secs"] - z["bar_secs2"]) > .25
+            for i in np.flatnonzero(bad[:-1] | bad[1:]): y[int(z["bar_secs"][i] * 100):int(z["bar_secs"][i + 1] * 100)] = -1
+            yield wav, y, p.stem, dict(fold=-9, group="Beethoven-S9", kind=n)                                    # the fold of ORCHSET's Beethoven 9, set by the training script
+
+
+if __name__ == "__main__":
+    D = Path(sys.argv[2])
+    if sys.argv[1] == "songs": s, l = rwc(D); print(len(l), " ".join(x[4:] for x in l)); print({k: len(v) for k, v in s.items() if set(v) & set(l)}); sys.exit()
+    out, src = Path(sys.argv[4]), sys.argv[5]; out.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(4) as P: R = [x for r in P.map(lambda j: cut(src, j[0], j[1], out, j[2], **j[3]), jobs(D, sys.argv[3], src)) for x in r]
+    np.savez_compressed(out / f"{src}.npz", **{n: y for n, y, _ in R}); json.dump({n: m for n, _, m in R}, open(out / f"{src}.json", "w"))
+    L = np.concatenate([y for _, y, _ in R]); print(src, len(R), "pieces", f"{len(L) / 360000:.1f} h; melody {(L > 0).mean():.2f}, none {(L == 0).mean():.2f}, unknown {(L < 0).mean():.2f}; median {np.median(L[L > 0]):.0f}; folds", np.bincount([max(0, m["fold"]) for *_, m in R]))
